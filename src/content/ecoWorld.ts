@@ -72,14 +72,15 @@ export const pillars: Pillar[] = [
     accent: '#2A7F35',
     kicker: 'Conscious commerce',
     summary:
-      'A curated discovery space for Indian eco-products, responsible nutrition, low-waste living and evidence-aware purchasing.',
+      'A curated Indian eco-marketplace for everyday products, with product Eco-Passports that show the evidence behind each environmental claim.',
     overview:
-      'A curated Indian eco-marketplace that helps people compare products, understand environmental claims and make more informed everyday purchases.',
+      'An Indian eco-marketplace that helps people discover responsible everyday products, understand what each product replaces, and see the evidence behind its environmental claims.',
     offerings: [
-      'Eco-safety and personal care',
-      'Eco-nutrition and responsible food',
-      'Reuse, refill and circular living',
-      'Product evidence and Eco-Passports',
+      'Eco-safety: home and personal care',
+      'Eco-nutrition: Indian food and nutrition',
+      'Circular living: reuse and refill',
+      'Eco-home: water, air and home',
+      'Product Eco-Passports and evidence levels',
     ],
     hero: {
       title: 'Better choices. Healthier homes. Lighter footprints.',

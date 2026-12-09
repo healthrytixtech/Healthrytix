@@ -12,6 +12,10 @@ export default {
         line: '#DDE7E5',
         paper: '#F4F8F6',
         coral: '#ED3D23',
+        // Grocify (Eco-Businix marketplace) sub-brand, used only on the Eco-Businix page.
+        forest: { DEFAULT: '#173D2D', soft: '#E4EDE6' },
+        citrus: '#C8E66B',
+        ivory: '#F8F6EF',
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],

@@ -4,6 +4,8 @@ import type { Crumb } from './components/ui';
 import Home from './pages/Home';
 import EcoWorld from './pages/EcoWorld';
 import Pillar from './pages/Pillar';
+import Businix from './pages/Businix';
+import { businixMeta } from './content/businix';
 import Prisehat from './pages/Prisehat';
 import Pulse from './pages/Pulse';
 import About from './pages/About';
@@ -17,6 +19,8 @@ export type Route = {
   description: string;
   crumbs: Crumb[];
   render: () => ReactElement;
+  /** Extra schema.org node(s) for this page, merged into the JSON-LD graph. */
+  schema?: Record<string, unknown>;
   /** Excluded from the sitemap and marked noindex. */
   hidden?: boolean;
 };
@@ -40,13 +44,23 @@ export const routes: Route[] = [
   },
   ...pillars.map<Route>((p) => ({
     path: `/eco-world/${p.slug}/`,
-    title: p.meta.title,
-    description: p.meta.description,
+    title: p.slug === 'businix' ? businixMeta.title : p.meta.title,
+    description: p.slug === 'businix' ? businixMeta.description : p.meta.description,
     crumbs: [
       { label: 'ECO World', href: '/eco-world/' },
       { label: p.name, href: `/eco-world/${p.slug}/` },
     ],
-    render: () => <Pillar pillar={p} />,
+    render: () => (p.slug === 'businix' ? <Businix /> : <Pillar pillar={p} />),
+    schema:
+      p.slug === 'businix'
+        ? {
+            '@type': 'CollectionPage',
+            name: 'Eco-Businix',
+            description: businixMeta.description,
+            isPartOf: { '@id': 'https://healthrytix.com/#website' },
+            about: ['Conscious commerce', 'Product carbon footprint', 'Eco-friendly products in India'],
+          }
+        : undefined,
   })),
   {
     path: '/prisehat/',
