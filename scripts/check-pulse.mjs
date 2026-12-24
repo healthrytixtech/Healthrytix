@@ -32,9 +32,14 @@ async function read(route) {
   }
 }
 
-/** The pre-rendered HTML escapes & and quotes; compare on a normalised form. */
+/**
+ * The pre-rendered HTML escapes & and quotes, and React's server renderer separates
+ * adjacent text nodes with an empty comment (`18<!-- --> or over`). Normalise both so a
+ * check can match the sentence a reader actually sees.
+ */
 function text(html) {
   return html
+    .replace(/<!-- -->/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;/g, "'")
