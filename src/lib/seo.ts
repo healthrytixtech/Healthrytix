@@ -41,6 +41,7 @@ export function buildHead(route: Route): string {
   const url = `${SITE_URL}${route.path}`;
   const image = `${SITE_URL}/img/healthrytix-social.png`;
   const graph: unknown[] = [organization, website];
+  if (route.schema) graph.push({ url, ...route.schema });
   if (route.crumbs.length) {
     graph.push({
       '@type': 'BreadcrumbList',

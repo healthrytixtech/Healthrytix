@@ -9,7 +9,7 @@ export function Container({ children, className }: { children: ReactNode; classN
   return <div className={cx('mx-auto w-full max-w-site px-5 sm:px-8', className)}>{children}</div>;
 }
 
-type Tone = 'white' | 'paper' | 'navy';
+type Tone = 'white' | 'paper' | 'navy' | 'ivory' | 'forest';
 
 export function Section({
   children,
@@ -24,7 +24,13 @@ export function Section({
   id?: string;
   labelledBy?: string;
 }) {
-  const toneClass = { white: 'bg-white', paper: 'bg-paper', navy: 'bg-navy-deep text-white' }[tone];
+  const toneClass = {
+    white: 'bg-white',
+    paper: 'bg-paper',
+    navy: 'bg-navy-deep text-white',
+    ivory: 'bg-ivory',
+    forest: 'bg-forest text-white',
+  }[tone];
   return (
     <section id={id} aria-labelledby={labelledBy} className={cx(toneClass, 'py-20 sm:py-24', className)}>
       <Container>{children}</Container>

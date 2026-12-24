@@ -4,6 +4,12 @@ import type { Crumb } from './components/ui';
 import Home from './pages/Home';
 import EcoWorld from './pages/EcoWorld';
 import Pillar from './pages/Pillar';
+import Businix from './pages/Businix';
+import { businixMeta } from './content/businix';
+import Grocify from './pages/Grocify';
+import { grocifyMeta } from './content/grocify';
+import EcoPassport from './pages/EcoPassport';
+import { ecoPassportMeta } from './content/ecoPassport';
 import Prisehat from './pages/Prisehat';
 import Pulse from './pages/Pulse';
 import About from './pages/About';
@@ -17,6 +23,8 @@ export type Route = {
   description: string;
   crumbs: Crumb[];
   render: () => ReactElement;
+  /** Extra schema.org node(s) for this page, merged into the JSON-LD graph. */
+  schema?: Record<string, unknown>;
   /** Excluded from the sitemap and marked noindex. */
   hidden?: boolean;
 };
@@ -40,14 +48,63 @@ export const routes: Route[] = [
   },
   ...pillars.map<Route>((p) => ({
     path: `/eco-world/${p.slug}/`,
-    title: p.meta.title,
-    description: p.meta.description,
+    title: p.slug === 'businix' ? businixMeta.title : p.meta.title,
+    description: p.slug === 'businix' ? businixMeta.description : p.meta.description,
     crumbs: [
       { label: 'ECO World', href: '/eco-world/' },
       { label: p.name, href: `/eco-world/${p.slug}/` },
     ],
-    render: () => <Pillar pillar={p} />,
+    render: () => (p.slug === 'businix' ? <Businix /> : <Pillar pillar={p} />),
+    schema:
+      p.slug === 'businix'
+        ? {
+            '@type': 'CollectionPage',
+            name: 'Eco-Businix',
+            description: businixMeta.description,
+            isPartOf: { '@id': 'https://healthrytix.com/#website' },
+            about: ['Conscious commerce', 'Product carbon footprint', 'Eco-friendly products in India'],
+          }
+        : undefined,
   })),
+  {
+    path: '/eco-world/businix/grocify/',
+    title: grocifyMeta.title,
+    description: grocifyMeta.description,
+    crumbs: [
+      { label: 'ECO World', href: '/eco-world/' },
+      { label: 'Eco-Businix', href: '/eco-world/businix/' },
+      { label: 'Grocify', href: '/eco-world/businix/grocify/' },
+    ],
+    render: () => <Grocify />,
+    // No Product/Offer markup: prices, sellers and availability are not live (Grocify V1 assessment, section 8).
+    schema: {
+      '@type': 'CollectionPage',
+      name: 'Grocify V1 catalogue preview',
+      description: grocifyMeta.description,
+      isPartOf: { '@id': 'https://healthrytix.com/#website' },
+      about: ['Eco-friendly everyday products in India', 'Product Eco-Passport', 'Conscious commerce'],
+    },
+  },
+  {
+    path: '/eco-world/businix/eco-passport/',
+    title: ecoPassportMeta.title,
+    description: ecoPassportMeta.description,
+    crumbs: [
+      { label: 'ECO World', href: '/eco-world/' },
+      { label: 'Eco-Businix', href: '/eco-world/businix/' },
+      { label: 'Eco-Passport method', href: '/eco-world/businix/eco-passport/' },
+    ],
+    render: () => <EcoPassport />,
+    schema: {
+      '@type': 'TechArticle',
+      headline: 'Eco-Passport and carbon matrix method',
+      description: ecoPassportMeta.description,
+      datePublished: '2026-12-07',
+      inLanguage: 'en-IN',
+      author: { '@id': 'https://healthrytix.com/#organization' },
+      about: ['Product carbon footprint', 'Life-cycle assessment', 'Environmental claims'],
+    },
+  },
   {
     path: '/prisehat/',
     title: 'PriSEHAT | Climate-Aware Preventive Health Intelligence | Healthrytix',
