@@ -53,6 +53,7 @@ export const footerGroups = [
       { label: 'Healthrytix ECO World', href: '/eco-world/' },
       { label: 'PriSEHAT', href: '/prisehat/' },
       { label: 'PriSEHAT Pulse', href: '/pulse/' },
+      { label: 'Grocify preview', href: '/eco-world/businix/grocify/' },
       { label: 'About Healthrytix', href: '/about/' },
     ],
   },

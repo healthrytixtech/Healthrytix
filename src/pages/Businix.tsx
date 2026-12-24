@@ -209,15 +209,17 @@ export default function Businix() {
         <div className="mt-8 flex flex-col gap-5 rounded-2xl bg-forest p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-display text-xl font-semibold">
-              <span className="text-citrus">Grocify V1</span> is in development
+              <span className="text-citrus">Grocify V1</span> is ready to preview
             </p>
-            <p className="mt-1 text-white/75">A curated product discovery and storefront experience. Purchases are not open yet.</p>
+            <p className="mt-1 text-white/75">
+              Browse the V1 storefront preview: 16 prototype listings, each with its own Eco-Passport. Purchases are not open yet.
+            </p>
           </div>
           <a
-            href="/contact/"
+            href="/eco-world/businix/grocify/"
             className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-citrus px-5 font-semibold text-forest transition-colors hover:bg-white"
           >
-            Ask about the marketplace pilot
+            Preview Grocify V1
           </a>
         </div>
       </Section>
@@ -235,7 +237,8 @@ export default function Businix() {
               Every Grocify product card carries a compact sustainability summary, with the full Eco-Passport one tap away.
             </p>
             <CheckList items={passportShows} className="mt-6 text-ink" />
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+              <TextLink href="/eco-world/businix/eco-passport/">Read the full Eco-Passport method</TextLink>
               <TextLink href="#carbon-method">How carbon comparisons work</TextLink>
             </div>
           </div>
@@ -299,7 +302,11 @@ export default function Businix() {
           <ExtLink href={references.iso14067}>ISO 14067 product carbon-footprint quantification</ExtLink>; and the{' '}
           <ExtLink href={references.ghgProduct}>GHG Protocol Product Life Cycle Accounting and Reporting Standard</ExtLink>. A
           product carbon footprint measures climate-change impact only; it is not a complete measure of every environmental
-          or social impact.
+          or social impact. See the{' '}
+          <a href="/eco-world/businix/eco-passport/#carbon" className="font-semibold text-forest underline decoration-leaf underline-offset-4 hover:text-navy">
+            functional units, evidence hierarchy and comparator rules
+          </a>
+          .
         </p>
       </Section>
 

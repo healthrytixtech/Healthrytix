@@ -68,7 +68,8 @@ export const passportDimensions = [
   'Use, durability and maintenance',
   'Water and consumables',
   'Repair, reuse and end of life',
-  'Safety, effectiveness and certifications',
+  'Product safety and effectiveness',
+  'Certifications and claims',
 ];
 
 export const methodSteps = [
@@ -173,6 +174,6 @@ export const faqs = [
   },
   {
     q: 'Can I buy products on Grocify today?',
-    a: 'Not yet. Grocify V1 is the marketplace front end under development. Catalogue verification, inventory, ordering, payment, shipping and returns will be completed and tested before public transactions open.',
+    a: 'Not yet. Grocify V1 is a storefront preview: you can browse its prototype catalogue and open each product’s Eco-Passport, but no orders or payments can be made. Catalogue verification, inventory, ordering, payment, shipping and returns will be completed and tested before public transactions open.',
   },
 ];
