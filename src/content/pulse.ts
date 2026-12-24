@@ -307,17 +307,32 @@ export const faqs: { q: string; a: string }[] = [
  * text, version, purpose, timestamp and applicant, as the privacy launch baseline
  * requires (register section 5). Changing any `text` below requires a new `version`.
  */
+/**
+ * Consent wording shown on the forms.
+ *
+ * The backend is authoritative: GET /api/pulse/v1/consent-documents returns the exact text
+ * and version it will store, and a submission must echo the version it displayed. These
+ * values are the build-time fallback used for the pre-rendered page (and for anyone with
+ * JavaScript off), keyed to the backend's four document keys. `version` must track the
+ * backend's current version; a mismatch comes back as 409 consent_version_stale, at which
+ * point the form re-fetches and asks the person to confirm again.
+ *
+ * Register section 5: application consent required and unticked; marketing consent
+ * separate, optional and unticked; never bundled.
+ */
+export const CONSENT_VERSION = 'DRAFT-0';
+
 export const consents = {
   application: {
-    id: 'pulse-application-consent',
-    version: 'v1',
+    key: 'application-consent' as const,
+    version: CONSENT_VERSION,
     purpose: 'Assessing this application and contacting the applicant about it',
     text:
-      'I agree that Healthrytix may use the information in this form to assess my application for the PriSEHAT Pulse pilot and to contact me by email about it. I have read the Pulse pilot privacy notice and the pilot terms.',
+      'I agree that Healthrytix may use the information in this form to assess my application for the PriSEHAT Pulse pilot and to contact me about it. I have read the Pulse pilot privacy notice and the pilot terms, and I accept them.',
   },
   marketing: {
-    id: 'pulse-marketing-consent',
-    version: 'v1',
+    key: 'marketing-consent' as const,
+    version: CONSENT_VERSION,
     purpose: 'Optional updates about Healthrytix programmes',
     text:
       'Optional: I would also like to receive occasional email updates from Healthrytix about its programmes. I can withdraw this at any time, and it has no effect on my application.',
@@ -325,16 +340,90 @@ export const consents = {
   /** Added to the required consent on the household form only. A coordinator registers
    *  interest; they do not consent for anyone else (register sections 2 and 3). */
   householdAcknowledgement:
-    'I understand that I am registering my household’s interest only, and that I cannot consent on behalf of any other adult. Each adult who takes part will be contacted separately and must give their own consent before any of their personal information is collected.',
+    'I understand that I am registering my household\u2019s interest only, and that I cannot consent on behalf of any other adult. Each adult who takes part will be contacted separately and must give their own consent before any of their personal information is collected.',
 } as const;
+
+/**
+ * The consents sent with every submission.
+ *
+ * `privacy-notice` and `pilot-terms` are required documents in the backend contract. The
+ * form does not show three separate required tickboxes for them: the single required
+ * application consent states that the applicant has read and accepts both, and links to
+ * each, which is what that consent text above says.
+ */
+export function consentPayload(marketingGranted: boolean) {
+  return [
+    { key: 'application-consent' as const, version: CONSENT_VERSION, granted: true },
+    { key: 'pilot-terms' as const, version: CONSENT_VERSION, granted: true },
+    { key: 'privacy-notice' as const, version: CONSENT_VERSION, granted: true },
+    { key: 'marketing-consent' as const, version: CONSENT_VERSION, granted: marketingGranted },
+  ];
+}
+
+/** Enumerations the backend accepts. Sending anything else is a 422. */
+export const yearOfStudyOptions: { value: string; label: string }[] = [
+  { value: 'first', label: 'First year' },
+  { value: 'second', label: 'Second year' },
+  { value: 'third', label: 'Third year' },
+  { value: 'fourth', label: 'Fourth year' },
+  { value: 'fifth', label: 'Fifth year' },
+  { value: 'postgraduate', label: 'Postgraduate' },
+  { value: 'other', label: 'Something else' },
+];
+
+export const academicDisciplineOptions: { value: string; label: string }[] = [
+  { value: 'environmental-science', label: 'Environmental science' },
+  { value: 'public-health', label: 'Public health' },
+  { value: 'medicine-allied-health', label: 'Medicine or allied health' },
+  { value: 'engineering', label: 'Engineering' },
+  { value: 'computer-science-data', label: 'Computer science or data' },
+  { value: 'geography-urban-planning', label: 'Geography or urban planning' },
+  { value: 'social-sciences', label: 'Social sciences' },
+  { value: 'life-sciences', label: 'Life sciences' },
+  { value: 'physical-sciences', label: 'Physical sciences' },
+  { value: 'architecture-design', label: 'Architecture or design' },
+  { value: 'law-policy', label: 'Law or policy' },
+  { value: 'commerce-management', label: 'Commerce or management' },
+  { value: 'humanities', label: 'Humanities' },
+  { value: 'other', label: 'Something else' },
+];
+
+export const weeklyAvailabilityOptions: { value: string; label: string }[] = [
+  { value: 'under-3', label: 'Under 3 hours' },
+  { value: '3-5', label: '3\u20135 hours (the pilot commitment)' },
+  { value: '6-10', label: '6\u201310 hours' },
+  { value: 'over-10', label: 'More than 10 hours' },
+];
+
+export const howHeardOptions: { value: string; label: string }[] = [
+  { value: 'healthrytix-website', label: 'A Healthrytix website or email' },
+  { value: 'campus-notice', label: 'A notice at my college or university' },
+  { value: 'faculty', label: 'A teacher, mentor or colleague' },
+  { value: 'social-media', label: 'Social media' },
+  { value: 'friend', label: 'A friend or family member' },
+  { value: 'event', label: 'An event' },
+  { value: 'other', label: 'Somewhere else' },
+];
+
+export const householdAvailabilityOptions: { value: string; label: string }[] = [
+  { value: 'weekday-daytime', label: 'Weekday daytime' },
+  { value: 'weekday-evenings', label: 'Weekday evenings' },
+  { value: 'weekends', label: 'Weekends' },
+  { value: 'flexible', label: 'Flexible' },
+];
+
+/** Free-text minimums, matching the backend's 50-character floor. */
+export const TEXT_MIN = 50;
+export const TEXT_MAX = 1500;
 
 export const dataWeAsk: string[] = [
   'Your name and email address, so we can reply to you',
+  'A phone number, used only if we cannot reach you by email about your application. It is never used for marketing, and there is no WhatsApp channel for this pilot',
   'Which of the four pilot cities you would take part in',
   'Confirmation that you are 18 or over',
   'For students: where you study or last studied and your field of study, which is how the academic-background diversity criterion is assessed',
   'For students: your availability, motivation and interest in climate and health',
-  'For households: roughly how many adults might take part, as a range',
+  'For households: a neighbourhood or ward, and how many adults might take part as a count \u2014 never their names, ages or contact details',
   'How you heard about the pilot, and the campaign parameters in the link you arrived through',
 ];
 
@@ -342,8 +431,8 @@ export const dataWeNeverAsk: string[] = [
   'Aadhaar number, PAN or any other government identifier',
   'Any diagnosis, symptom, medical record or other health information',
   'Biometrics, or data from a wearable or fitness device',
-  'A phone number — the pilot communicates by email only, and there is no WhatsApp channel',
-  'Date of birth or postal address — a confirmation that you are 18 or over and your city are enough',
+  'A WhatsApp number or a WhatsApp consent. There is no WhatsApp channel for this pilot, so we do not collect a consent we would not use',
+  'Date of birth, or a full postal address. A confirmation that you are 18 or over, your city, and for households a neighbourhood, are enough',
   'Names, ages or contact details of anyone other than you',
 ];
 

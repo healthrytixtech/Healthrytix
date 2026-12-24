@@ -113,7 +113,7 @@ export function TextInput({
   hint?: ReactNode;
   error?: string;
   required?: boolean;
-  type?: 'text' | 'email';
+  type?: 'text' | 'email' | 'tel';
   autoComplete?: string;
   maxLength?: number;
   className?: string;
@@ -187,7 +187,8 @@ export function SelectField({
   hint?: ReactNode;
   error?: string;
   required?: boolean;
-  options: string[];
+  /** `value` is the machine value the backend's enum accepts; `label` is what a person reads. */
+  options: { value: string; label: string }[];
   placeholder: string;
   className?: string;
 }): ReactElement {
@@ -205,9 +206,50 @@ export function SelectField({
           {placeholder}
         </option>
         {options.map((option) => (
-          <option key={option}>{option}</option>
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
         ))}
       </select>
+    </Field>
+  );
+}
+
+export function NumberInput({
+  id,
+  name,
+  label,
+  hint,
+  error,
+  required,
+  min,
+  max,
+  className,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  required?: boolean;
+  min: number;
+  max: number;
+  className?: string;
+}): ReactElement {
+  return (
+    <Field id={id} label={label} hint={hint} error={error} required={required} className={className}>
+      <input
+        id={id}
+        name={name}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        step={1}
+        aria-invalid={!!error}
+        aria-describedby={describedBy(id, error, !!hint)}
+        className={cx(controlClass, error ? ERROR_BORDER : 'border-line')}
+      />
     </Field>
   );
 }
@@ -221,7 +263,7 @@ export function CitySelect({ error }: { error?: string }): ReactElement {
       required
       hint="The pilot runs in these four cities only. Places are counted per city."
       error={error}
-      options={pulseCities.map((c) => c.name)}
+      options={pulseCities.map((c) => ({ value: c.id, label: c.name }))}
       placeholder="Choose your pilot city"
     />
   );
@@ -302,8 +344,8 @@ export function ConsentBlock({ errors, extra }: { errors: FieldErrors; extra?: s
 export function Honeypot(): ReactElement {
   return (
     <div aria-hidden className="absolute left-[-9999px] top-0 h-0 w-0 overflow-hidden">
-      <label htmlFor="pulse-company-field">Company (leave this field empty)</label>
-      <input id="pulse-company-field" name="company" type="text" tabIndex={-1} autoComplete="off" />
+      <label htmlFor="pulse-website-field">Website (leave this field empty)</label>
+      <input id="pulse-website-field" name="website" type="text" tabIndex={-1} autoComplete="off" />
     </div>
   );
 }

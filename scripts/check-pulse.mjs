@@ -49,6 +49,7 @@ function text(html) {
 
 const routes = {
   overview: 'pulse',
+  withdrawalConfirmed: 'pulse/withdrawal-confirmed',
   pilot: 'pulse/pilot',
   student: 'pulse/pilot/student',
   household: 'pulse/pilot/household',
@@ -60,6 +61,9 @@ const html = {};
 for (const [key, route] of Object.entries(routes)) html[key] = text(await read(route));
 
 const all = Object.entries(html);
+
+const pulseSource = await fs.readFile(path.join(root, 'src', 'content', 'pulse.ts'), 'utf8');
+const pulseSourceHasConsentVersion = /export const CONSENT_VERSION = '[^']+'/.test(pulseSource);
 
 // ---------------------------------------------------------------- framing, everywhere
 
@@ -127,7 +131,11 @@ for (const name of ['student', 'household']) {
   check(`${name}: offers all four pilot cities`, ['Mumbai', 'Bengaluru', 'Pune', 'Delhi NCR'].every((c) => f.includes(c)));
   check(`${name}: privacy notice reachable from the form`, f.includes('href="/pulse/privacy/"'));
   check(`${name}: pilot terms reachable from the form`, f.includes('href="/pulse/terms/"'));
-  check(`${name}: no phone field`, !/name="phone"|type="tel"/.test(f));
+  // The frozen backend contract requires a phone number (required for students, optional
+  // for households), so the form collects one. What must stay true is that the page says
+  // why, and that it is never a WhatsApp consent in disguise.
+  check(`${name}: phone field explains why it is asked`, !/name="phone"/.test(f) || /only used if we cannot reach you by email|only if we cannot reach you by email/i.test(f));
+  check(`${name}: phone is not a WhatsApp consent`, !/name="phone"/.test(f) || /no WhatsApp channel/i.test(f));
   check(`${name}: no date-of-birth field`, !/name="dob"|name="dateOfBirth"/.test(f));
   check(`${name}: quotes the exact application consent text`, f.includes('to assess my application for the PriSEHAT Pulse pilot'));
   // The "never ask" wording may name these; a *field* for them may not exist.
@@ -135,6 +143,11 @@ for (const name of ['student', 'household']) {
     check(`${name}: no input named after ${banned}`, !new RegExp(`name="[^"]*${banned}[^"]*"`, 'i').test(f));
   }
   check(`${name}: no UTM value written into a link`, !/href="[^"]*utm_/.test(f));
+  // The backend accepts only the four fixed city ids for `city`, and rejects anything else.
+  check(`${name}: city select submits the fixed city ids`, ['mumbai', 'bengaluru', 'pune', 'delhi-ncr'].every((id) => f.includes(`value="${id}"`)));
+  // The contract names the honeypot input `website`, hidden from the tab order and from AT.
+  check(`${name}: honeypot is named website and is out of the tab order`, /name="website"/.test(f) && /tabindex="-1"/i.test(f));
+  check(`${name}: consent version echoed to the backend is present in content`, pulseSourceHasConsentVersion);
 }
 
 check('student: unpaid and voluntary stated on the form', /unpaid and voluntary/i.test(html.student));
@@ -143,7 +156,6 @@ check('household: coordinator cannot consent for other adults', /cannot consent 
 check('household: adults asked for as a range, not as people', !/name="adultNames"|name="adult1"/.test(html.household));
 
 // Recruitment state, read out of the content module's source (Node cannot import TypeScript).
-const pulseSource = await fs.readFile(path.join(root, 'src', 'content', 'pulse.ts'), 'utf8');
 const stateMatch = pulseSource.match(/state:\s*'(live|opening-soon|closed)'/);
 check('content: recruitment state is one of the three approved values', !!stateMatch);
 const state = stateMatch?.[1];
@@ -177,6 +189,10 @@ check('terms: eligibility is 18 or over', /18 or over/.test(t));
 check('terms: states the time commitment', t.includes('3–5 hours'));
 check('terms: states that applying does not guarantee selection', /does not guarantee/i.test(t));
 check('terms: each adult consents independently', /cannot consent on behalf of|own consent/i.test(t));
+
+check('withdrawal-confirmed: page exists and confirms the withdrawal', /withdrawn/i.test(html.withdrawalConfirmed));
+check('withdrawal-confirmed: shows no reference or email of its own', !/PLS-[SH]-/.test(html.withdrawalConfirmed));
+check('withdrawal-confirmed: is noindex, not a landing page', (await read('pulse/withdrawal-confirmed')).includes('name="robots" content="noindex"'));
 
 // ---------------------------------------------------------------- site-wide
 

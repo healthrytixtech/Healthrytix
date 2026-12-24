@@ -1,9 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { recruitment } from '../../content/pulse';
 import {
-  buildConsentRecords,
+  TEXT_MAX,
+  TEXT_MIN,
+  academicDisciplineOptions,
+  consentPayload,
+  howHeardOptions,
+  recruitment,
+  weeklyAvailabilityOptions,
+  yearOfStudyOptions,
+} from '../../content/pulse';
+import {
   newIdempotencyKey,
   submitApplication,
+  type CityId,
   type StudentApplication,
 } from '../../lib/pulse-api';
 import { PageHero, Section } from '../../components/ui';
@@ -28,40 +37,39 @@ import {
   type FieldErrors,
 } from '../../components/pulse/PulseForm';
 
-const HEARD_FROM = [
-  'A Healthrytix website or email',
-  'My college or university',
-  'A teacher, mentor or colleague',
-  'Social media',
-  'A friend or family member',
-  'A news article or newsletter',
-  'Somewhere else',
-];
-
-const MOTIVATION_MIN = 80;
+const PHONE_RE = /^(\+91[-\s]?)?[6-9]\d{9}$|^\+\d{8,15}$/;
 
 function validate(form: FormData): FieldErrors {
   const errors: FieldErrors = {};
   const value = (key: string) => String(form.get(key) ?? '').trim();
 
-  if (!value('fullName')) errors.fullName = 'Enter your full name.';
-  if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com. We reply by email only.';
+  if (value('fullName').length < 2) errors.fullName = 'Enter your full name.';
+  if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com.';
+  if (!PHONE_RE.test(value('phone').replace(/[\s()-]/g, '')))
+    errors.phone = 'Enter a 10-digit Indian mobile number, or a number with its country code.';
   if (!value('city')) errors.city = 'Choose the pilot city you would take part in.';
-  if (form.get('confirmedAge') !== 'on')
-    errors.confirmedAge = `Tick this to confirm you are ${recruitment.minimumAge} or over. The pilot is open to adults only.`;
-  if (!value('institution')) errors.institution = 'Tell us where you study, or last studied.';
-  if (!value('fieldOfStudy')) errors.fieldOfStudy = 'Tell us your subject or field of study.';
-  if (form.get('confirmedHours') !== 'on')
-    errors.confirmedHours = `Tick this to confirm you can give ${recruitment.studentHoursPerWeek} a week for ${recruitment.durationWeeks} weeks.`;
-  if (value('motivation').length < MOTIVATION_MIN)
-    errors.motivation = `Tell us a little more: at least ${MOTIVATION_MIN} characters.`;
-  if (!value('climateHealthInterest')) errors.climateHealthInterest = 'Tell us what draws you to climate and health.';
-  if (!value('heardFrom')) errors.heardFrom = 'Choose how you heard about the pilot.';
+  if (form.get('ageEligible18Plus') !== 'on')
+    errors.ageEligible18Plus = `Tick this to confirm you are ${recruitment.minimumAge} or over. The pilot is open to adults only.`;
+  if (value('institution').length < 2) errors.institution = 'Tell us where you study, or last studied.';
+  if (value('programme').length < 2) errors.programme = 'Tell us which course or programme you are on.';
+  if (!value('yearOfStudy')) errors.yearOfStudy = 'Choose your year of study.';
+  if (!value('academicDiscipline')) errors.academicDiscipline = 'Choose the field closest to your subject.';
+  if (!value('weeklyAvailabilityHours')) errors.weeklyAvailabilityHours = 'Choose how much time you can give each week.';
+  if (value('motivation').length < TEXT_MIN)
+    errors.motivation = `Tell us a little more: at least ${TEXT_MIN} characters.`;
+  if (value('climateHealthInterest').length < TEXT_MIN)
+    errors.climateHealthInterest = `Tell us a little more: at least ${TEXT_MIN} characters.`;
   if (form.get('applicationConsent') !== 'on')
     errors.applicationConsent = 'Tick the required consent so we can assess your application.';
 
   return errors;
 }
+
+/** Maps a backend field path onto the input that carries it. */
+const FIELD_TO_INPUT: Record<string, string> = {
+  consents: 'applicationConsent',
+  ageEligible18Plus: 'ageEligible18Plus',
+};
 
 export default function StudentApply() {
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -83,7 +91,7 @@ export default function StudentApply() {
 
     // Bot friction. A filled honeypot or an instant submission is dropped without
     // telling the sender why. Real protection is server-side.
-    if (String(data.get('company') ?? '').trim() || tooFast()) return;
+    if (String(data.get('website') ?? '').trim() || tooFast()) return;
 
     const found = validate(data);
     setErrors(found);
@@ -91,23 +99,29 @@ export default function StudentApply() {
     if (focusFirstError(form, found)) return;
 
     const payload: StudentApplication = {
+      city: String(data.get('city') ?? '') as CityId,
       fullName: String(data.get('fullName') ?? '').trim(),
       email: String(data.get('email') ?? '').trim(),
-      city: String(data.get('city') ?? ''),
-      confirmedAge: true,
+      phone: String(data.get('phone') ?? '').replace(/[\s()-]/g, ''),
+      ageEligible18Plus: true,
       institution: String(data.get('institution') ?? '').trim(),
-      fieldOfStudy: String(data.get('fieldOfStudy') ?? '').trim(),
-      confirmedHours: true,
+      programme: String(data.get('programme') ?? '').trim(),
+      yearOfStudy: String(data.get('yearOfStudy') ?? ''),
+      academicDiscipline: String(data.get('academicDiscipline') ?? ''),
+      weeklyAvailabilityHours: String(data.get('weeklyAvailabilityHours') ?? ''),
       motivation: String(data.get('motivation') ?? '').trim(),
       climateHealthInterest: String(data.get('climateHealthInterest') ?? '').trim(),
-      heardFrom: String(data.get('heardFrom') ?? ''),
     };
+    const priorExperience = String(data.get('priorExperience') ?? '').trim();
+    if (priorExperience) payload.priorExperience = priorExperience;
+    const howHeard = String(data.get('howHeard') ?? '');
+    if (howHeard) payload.howHeard = howHeard;
 
     setPending(true);
     const result = await submitApplication(
       'student',
       payload,
-      buildConsentRecords(true, data.get('marketingConsent') === 'on'),
+      consentPayload(data.get('marketingConsent') === 'on'),
       newIdempotencyKey(),
     );
     setPending(false);
@@ -117,9 +131,12 @@ export default function StudentApply() {
       return;
     }
     if (result.kind === 'field') {
-      setErrors(result.errors);
+      // The backend names fields by their request-body path; a few map onto a different input.
+      const mapped: FieldErrors = {};
+      for (const [field, text] of Object.entries(result.errors)) mapped[FIELD_TO_INPUT[field] ?? field] = text;
+      setErrors(mapped);
       setMessage(result.message);
-      focusFirstError(form, result.errors);
+      focusFirstError(form, mapped);
       return;
     }
     setMessage(result.message);
@@ -213,20 +230,22 @@ export default function StudentApply() {
                         type="email"
                         required
                         autoComplete="email"
-                        maxLength={160}
-                        hint="The only way we will contact you about this application."
+                        maxLength={254}
+                        hint="How we will contact you about this application."
                         error={errors.email}
                       />
-                      <CitySelect error={errors.city} />
-                      <SelectField
-                        id="heardFrom"
-                        name="heardFrom"
-                        label="How did you hear about the pilot?"
+                      <TextInput
+                        id="phone"
+                        name="phone"
+                        label="Mobile number"
+                        type="tel"
                         required
-                        options={HEARD_FROM}
-                        placeholder="Choose one"
-                        error={errors.heardFrom}
+                        autoComplete="tel"
+                        maxLength={20}
+                        hint="Used only if we cannot reach you by email about your application. Never for marketing, and there is no WhatsApp channel for this pilot."
+                        error={errors.phone}
                       />
+                      <CitySelect error={errors.city} />
                       <TextInput
                         id="institution"
                         name="institution"
@@ -236,13 +255,49 @@ export default function StudentApply() {
                         error={errors.institution}
                       />
                       <TextInput
-                        id="fieldOfStudy"
-                        name="fieldOfStudy"
-                        label="Your subject or field of study"
+                        id="programme"
+                        name="programme"
+                        label="Your course or programme"
                         required
-                        maxLength={120}
-                        hint="Asked because one of the published selection criteria is academic-background diversity across each city cohort."
-                        error={errors.fieldOfStudy}
+                        maxLength={160}
+                        error={errors.programme}
+                      />
+                      <SelectField
+                        id="yearOfStudy"
+                        name="yearOfStudy"
+                        label="Year of study"
+                        required
+                        options={yearOfStudyOptions}
+                        placeholder="Choose one"
+                        error={errors.yearOfStudy}
+                      />
+                      <SelectField
+                        id="academicDiscipline"
+                        name="academicDiscipline"
+                        label="Field of study"
+                        required
+                        options={academicDisciplineOptions}
+                        placeholder="Choose the closest"
+                        hint="Asked because academic-background diversity across each city cohort is one of the published selection criteria."
+                        error={errors.academicDiscipline}
+                      />
+                      <SelectField
+                        id="weeklyAvailabilityHours"
+                        name="weeklyAvailabilityHours"
+                        label="Time you can give each week"
+                        required
+                        options={weeklyAvailabilityOptions}
+                        placeholder="Choose one"
+                        hint={`The pilot commitment is ${recruitment.studentHoursPerWeek} a week.`}
+                        error={errors.weeklyAvailabilityHours}
+                      />
+                      <SelectField
+                        id="howHeard"
+                        name="howHeard"
+                        label="How did you hear about the pilot?"
+                        options={howHeardOptions}
+                        placeholder="Choose one"
+                        error={errors.howHeard}
                       />
                       <TextArea
                         id="motivation"
@@ -250,7 +305,8 @@ export default function StudentApply() {
                         label="Why do you want to take part?"
                         required
                         className="sm:col-span-2"
-                        hint={`At least ${MOTIVATION_MIN} characters. Be specific: what would you want to find out about your city?`}
+                        maxLength={TEXT_MAX}
+                        hint={`At least ${TEXT_MIN} characters. Be specific: what would you want to find out about your city?`}
                         error={errors.motivation}
                       />
                       <TextArea
@@ -260,15 +316,23 @@ export default function StudentApply() {
                         required
                         rows={4}
                         className="sm:col-span-2"
+                        maxLength={TEXT_MAX}
+                        hint={`At least ${TEXT_MIN} characters.`}
                         error={errors.climateHealthInterest}
                       />
+                      <TextArea
+                        id="priorExperience"
+                        name="priorExperience"
+                        label="Any relevant experience so far"
+                        rows={3}
+                        className="sm:col-span-2"
+                        maxLength={TEXT_MAX}
+                        hint="Optional. Volunteering, projects, coursework, anything you think is relevant."
+                        error={errors.priorExperience}
+                      />
                       <div className="space-y-4 sm:col-span-2">
-                        <CheckboxField id="confirmedAge" name="confirmedAge" error={errors.confirmedAge}>
+                        <CheckboxField id="ageEligible18Plus" name="ageEligible18Plus" error={errors.ageEligible18Plus}>
                           I confirm I am {recruitment.minimumAge} or over.
-                        </CheckboxField>
-                        <CheckboxField id="confirmedHours" name="confirmedHours" error={errors.confirmedHours}>
-                          I can give {recruitment.studentHoursPerWeek} a week for {recruitment.durationWeeks} weeks, and I
-                          understand that participation is unpaid and voluntary.
                         </CheckboxField>
                       </div>
                       <div className="sm:col-span-2">

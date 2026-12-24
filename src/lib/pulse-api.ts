@@ -1,42 +1,41 @@
 /**
  * Client for the dedicated PriSEHAT Pulse backend (management register decision 22).
  *
- * PROVISIONAL CONTRACT. At the time of writing, ~/Projects/prisehat-pulse-backend/docs/
- * api-contract.md did not exist. The request and response shapes below are this client's
- * reading of register section 3 (registration workflow) and section 2 (backend modules).
- * Reconcile them with the backend's published contract before `recruitment.state` is
- * moved to 'live'.
+ * Written against "PriSEHAT Pulse backend — public API contract v1", which is frozen for
+ * this site's forms. Two rules from that contract shape everything here:
  *
- * Every request is same-origin and relative. The website is served by nginx under a CSP
- * of `connect-src 'self'`, so an absolute URL to another origin would be blocked by the
- * browser. nginx proxies /api/pulse/ to the backend.
+ *   1. Unknown request fields are rejected with 422. The request builders below send
+ *      exactly the documented fields and nothing else — do not spread extra keys in.
+ *   2. Every call is same-origin and relative. The site is served by nginx under a CSP of
+ *      `connect-src 'self'`, so an absolute URL to another host would be blocked by the
+ *      browser. nginx proxies /api/pulse/ to the backend.
  *
- * No personal information is ever placed in a URL, a query string or an attribution
- * parameter (register section 5).
+ * No personal information is ever placed in a URL, a query string or an attribution value
+ * (register section 5). Attribution carries a referrer HOST only and a landing PATH only.
  */
 
-import { consents as consentContent } from '../content/pulse';
-
-const API_BASE = '/api/pulse';
+const API_BASE = '/api/pulse/v1';
 
 /** sessionStorage key holding first-touch campaign attribution for this browsing session. */
 const ATTRIBUTION_KEY = 'pulse.attribution';
 
-/** The six approved attribution parameters (register decision 23). Nothing else is read. */
+/** The approved attribution parameters (register decision 23). Nothing else is read. */
 const UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref'] as const;
 
+/** Fixed city ids. The only values the backend accepts for `city`. */
+export type CityId = 'mumbai' | 'bengaluru' | 'pune' | 'delhi-ncr';
+
 export type Attribution = {
-  utmSource?: string;
-  utmMedium?: string;
-  utmCampaign?: string;
-  utmContent?: string;
-  utmTerm?: string;
-  ref?: string;
-  /** Referring page as origin + path. The query string is dropped: a third-party
-   *  referrer's query can carry personal data, which must never be stored or sent. */
-  referrer?: string;
-  /** The path the visitor first landed on in this session. */
-  landingPath?: string;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
+  referral?: string | null;
+  /** Host only. Scheme, path and query are stripped before storage. */
+  referrerHost?: string | null;
+  /** Path only. The query string is stripped before storage. */
+  landingPath?: string | null;
 };
 
 const PARAM_TO_FIELD: Record<(typeof UTM_PARAMS)[number], keyof Attribution> = {
@@ -45,16 +44,23 @@ const PARAM_TO_FIELD: Record<(typeof UTM_PARAMS)[number], keyof Attribution> = {
   utm_campaign: 'utmCampaign',
   utm_content: 'utmContent',
   utm_term: 'utmTerm',
-  ref: 'ref',
+  ref: 'referral',
 };
 
-/** Attribution values are short campaign codes. Anything longer is truncated rather than stored. */
+/** Attribution values are short campaign codes. Anything longer is truncated, not stored whole. */
 const MAX_VALUE_LENGTH = 120;
+
+/** Looks like an email address or a phone number, so it must never be sent as attribution. */
+const PERSONAL_LOOKING = /@|\+?\d[\d\s().-]{8,}/;
 
 function clean(value: string | null): string | undefined {
   if (!value) return undefined;
   const trimmed = value.trim().slice(0, MAX_VALUE_LENGTH);
-  return trimmed.length ? trimmed : undefined;
+  if (!trimmed.length) return undefined;
+  // The backend rejects attribution that looks like personal data
+  // (422 attribution_contains_personal_data). Drop it here rather than send it.
+  if (PERSONAL_LOOKING.test(trimmed)) return undefined;
+  return trimmed;
 }
 
 function readStored(): Attribution {
@@ -64,21 +70,20 @@ function readStored(): Attribution {
     const parsed: unknown = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? (parsed as Attribution) : {};
   } catch {
-    // sessionStorage can throw a SecurityError when storage is blocked, and JSON.parse
-    // can throw on a corrupted value. Either way: no attribution, never a broken page.
+    // sessionStorage throws a SecurityError when storage is blocked, and JSON.parse throws
+    // on a corrupted value. Either way: no attribution, never a broken page.
     return {};
   }
 }
 
-/** Referring URL reduced to origin + pathname. Never includes a query string or fragment. */
-function safeReferrer(): string | undefined {
+/** Referring host only. Same-site navigation is not a campaign referral. */
+function safeReferrerHost(): string | undefined {
   const raw = document.referrer;
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
-    // Same-site navigation within healthrytix.com is not a campaign referral.
     if (url.hostname === window.location.hostname) return undefined;
-    return clean(`${url.origin}${url.pathname}`);
+    return clean(url.hostname);
   } catch {
     return undefined;
   }
@@ -87,12 +92,13 @@ function safeReferrer(): string | undefined {
 /**
  * Captures campaign attribution from the current URL into sessionStorage.
  *
- * First touch wins: a value already stored is never overwritten, and never replaced by
- * an empty one. This site has no client-side router, so every internal link is a full
- * page load; without this, a visitor who lands on /pulse/ with a campaign link and then
- * opens an application form would arrive with no attribution at all.
+ * First touch wins: a stored value is never overwritten, and never replaced by an empty
+ * one. This site has no client-side router, so every internal link is a full page load;
+ * without this, someone who lands on /pulse/ from a campaign link and then opens an
+ * application form would arrive with no attribution at all, and register section 9 makes
+ * preserving campaign attribution a release gate.
  *
- * Browser-only. Safe to call during SSR, where it does nothing.
+ * Browser-only. Safe to call during the pre-render, where it does nothing.
  */
 export function captureAttribution(): void {
   if (typeof window === 'undefined') return;
@@ -114,10 +120,10 @@ export function captureAttribution(): void {
       next.landingPath = window.location.pathname;
       changed = true;
     }
-    if (!next.referrer) {
-      const referrer = safeReferrer();
-      if (referrer) {
-        next.referrer = referrer;
+    if (!next.referrerHost) {
+      const host = safeReferrerHost();
+      if (host) {
+        next.referrerHost = host;
         changed = true;
       }
     }
@@ -134,105 +140,263 @@ export function readAttribution(): Attribution {
   return readStored();
 }
 
-/** Key the backend uses to collapse a resubmission of the same application (register section 4). */
+/** Attribution for a submission, or undefined when there is nothing to send. */
+function attributionForSubmission(): Attribution | undefined {
+  const attribution = readAttribution();
+  return Object.keys(attribution).length ? attribution : undefined;
+}
+
+/** Key the backend uses to collapse a replayed submission. One per form session. */
 export function newIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   return `pulse-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export type ConsentRecord = {
-  id: string;
+// ---------------------------------------------------------------- consent documents
+
+export type ConsentDocumentKey = 'privacy-notice' | 'pilot-terms' | 'application-consent' | 'marketing-consent';
+
+export type ConsentDocument = {
+  key: ConsentDocumentKey;
   version: string;
+  title: string;
   purpose: string;
-  text: string;
-  granted: boolean;
+  required: boolean;
+  /** Always false. The contract says to treat `true` as a bug and ignore it. */
+  defaultChecked: boolean;
+  summary: string;
+  body: string;
+  url: string | null;
+  approved: boolean;
 };
 
+export type ConsentSubmission = { key: ConsentDocumentKey; version: string; granted: boolean };
+
+/**
+ * Fetches the consent documents the server will store.
+ *
+ * The form must display the exact text the server stores and echo back the version it
+ * displayed. Returns null on any failure, so the caller can fall back to the versions
+ * baked into src/content/pulse.ts for the pre-rendered page.
+ */
+export async function fetchConsentDocuments(): Promise<ConsentDocument[] | null> {
+  try {
+    const response = await fetch(`${API_BASE}/consent-documents`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    const documents = (body as { documents?: unknown })?.documents;
+    return Array.isArray(documents) ? (documents as ConsentDocument[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- pilot configuration
+
+export type WindowState = 'not_yet_open' | 'open' | 'closed';
+
+export type PilotConfig = {
+  window: { state: WindowState; collectionOpen: boolean; reasons: string[] };
+  cities: { id: CityId; name: string; acceptingStudents: boolean; acceptingHouseholds: boolean }[];
+};
+
+/**
+ * Fetches the live application-window state.
+ *
+ * The pre-rendered pages use `recruitment.state` from src/content/pulse.ts as their
+ * build-time default; this refines it at runtime so the window can close without a site
+ * release. Returns null on any failure, leaving the build-time default in place.
+ */
+export async function fetchPilotConfig(): Promise<PilotConfig | null> {
+  try {
+    const response = await fetch(`${API_BASE}/pilot-config`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    const config = body as Partial<PilotConfig>;
+    return config?.window ? (config as PilotConfig) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- applications
+
+/** Exactly the fields POST /applications/student accepts. Anything else is a 422. */
 export type StudentApplication = {
+  city: CityId;
   fullName: string;
   email: string;
-  city: string;
-  confirmedAge: boolean;
+  phone: string;
+  ageEligible18Plus: true;
   institution: string;
-  fieldOfStudy: string;
-  confirmedHours: boolean;
+  programme: string;
+  yearOfStudy: string;
+  academicDiscipline: string;
+  weeklyAvailabilityHours: string;
   motivation: string;
   climateHealthInterest: string;
-  heardFrom: string;
+  priorExperience?: string;
+  howHeard?: string;
 };
 
+/** Exactly the fields POST /applications/household accepts. Anything else is a 422. */
 export type HouseholdApplication = {
+  city: CityId;
   coordinatorName: string;
   email: string;
-  city: string;
-  confirmedAge: boolean;
-  adultsRange: string;
+  phone?: string;
+  coordinatorIsAdult: true;
+  locality: string;
+  /** A count, never names. The backend accepts 1–12. */
+  adultsInHouseholdEstimate: number;
   interest: string;
-  feedbackWilling: boolean;
-  heardFrom: string;
+  availability: string;
+  /** Register decision 12. The backend requires exactly true. */
+  willingToGiveFeedback: true;
 };
 
 export type ApplicationKind = 'student' | 'household';
 
-export type SubmitResult =
-  | { ok: true; reference: string }
-  /** The backend rejected specific fields. Keys are field names as sent. */
+/** Every failure the form has its own copy for. `code` is the contract's stable string. */
+export type SubmitFailure =
   | { ok: false; kind: 'field'; errors: Record<string, string>; message: string }
-  /** That city has no remaining places. */
-  | { ok: false; kind: 'capacity'; message: string }
-  /** Recruitment is not open yet, or has closed. */
-  | { ok: false; kind: 'not-open'; message: string }
-  | { ok: false; kind: 'network'; message: string }
-  | { ok: false; kind: 'server'; message: string };
+  | { ok: false; kind: 'capacity' | 'duplicate' | 'consent-stale' | 'closed' | 'not-open' | 'rate-limited' | 'network' | 'server'; message: string; retryAfter?: number };
 
-/** Builds the consent records the backend stores against the application (register section 5). */
-export function buildConsentRecords(applicationGranted: boolean, marketingGranted: boolean): ConsentRecord[] {
-  return [
-    { ...consentContent.application, granted: applicationGranted },
-    { ...consentContent.marketing, granted: marketingGranted },
-  ];
-}
+export type SubmitResult = { ok: true; reference: string; nextSteps: string; maskedEmail?: string } | SubmitFailure;
 
-type ErrorBody = { message?: string; error?: string; errors?: Record<string, string> };
+type ApiError = {
+  error?: {
+    code?: string;
+    message?: string;
+    fields?: { field?: string; code?: string; message?: string }[];
+  };
+};
 
-async function parseBody(response: Response): Promise<ErrorBody & { reference?: string }> {
+type ApiSuccess = {
+  application?: { reference?: string };
+  acknowledgement?: { maskedEmail?: string };
+  nextSteps?: string;
+};
+
+async function parseBody<T>(response: Response): Promise<T> {
   try {
     const body: unknown = await response.json();
-    return body && typeof body === 'object' ? (body as ErrorBody & { reference?: string }) : {};
+    return (body && typeof body === 'object' ? body : {}) as T;
   } catch {
-    return {};
+    return {} as T;
   }
 }
 
-/**
- * Submits an application to the dedicated Pulse backend.
- *
- * Resolves with a `SubmitResult`; it does not throw. A network failure comes back as
- * `kind: 'network'` so the caller can keep the form filled in and offer a retry.
- */
-export async function submitApplication(
+/** Maps the contract's error codes onto a result the form can render. */
+function mapError(response: Response, body: ApiError): SubmitFailure {
+  const code = body.error?.code;
+  // error.message is documented as always safe to render and never containing personal data.
+  const served = body.error?.message;
+
+  if (code === 'validation_error') {
+    const errors: Record<string, string> = {};
+    for (const entry of body.error?.fields ?? []) {
+      if (entry.field && entry.message) errors[entry.field] = entry.message;
+    }
+    return {
+      ok: false,
+      kind: 'field',
+      errors,
+      message: served ?? 'Please check the highlighted answers and submit again.',
+    };
+  }
+  if (code === 'city_capacity_closed') {
+    return {
+      ok: false,
+      kind: 'capacity',
+      message: served ?? 'Applications for that city are closed. Choose another pilot city, or email us to be waitlisted.',
+    };
+  }
+  if (code === 'duplicate_application') {
+    return {
+      ok: false,
+      kind: 'duplicate',
+      message:
+        served ??
+        'We already have an application of this type for that email address. Check your inbox, including spam, for the acknowledgement and your reference.',
+    };
+  }
+  if (code === 'consent_version_stale') {
+    return {
+      ok: false,
+      kind: 'consent-stale',
+      message: served ?? 'The consent wording has been updated. Please read it again and confirm before submitting.',
+    };
+  }
+  if (code === 'applications_closed') {
+    return { ok: false, kind: 'closed', message: served ?? 'Applications have closed.' };
+  }
+  if (code === 'collection_not_open') {
+    return { ok: false, kind: 'not-open', message: served ?? 'Applications are not open yet.' };
+  }
+  if (code === 'rate_limited') {
+    const header = Number(response.headers.get('Retry-After'));
+    return {
+      ok: false,
+      kind: 'rate-limited',
+      retryAfter: Number.isFinite(header) && header > 0 ? header : undefined,
+      message: served ?? 'Too many attempts from this connection. Please wait a little and try again.',
+    };
+  }
+  if (code === 'attribution_contains_personal_data') {
+    // The caller retries once without the attribution block.
+    return { ok: false, kind: 'server', message: served ?? 'Please try submitting again.' };
+  }
+  return {
+    ok: false,
+    kind: 'server',
+    message: served ?? 'Something went wrong at our end and your application was not saved. Please try again shortly.',
+  };
+}
+
+async function post(
   kind: ApplicationKind,
-  payload: StudentApplication | HouseholdApplication,
-  consentRecords: ConsentRecord[],
+  body: Record<string, unknown>,
   idempotencyKey: string,
-): Promise<SubmitResult> {
-  let response: Response;
+): Promise<Response | null> {
   try {
-    response = await fetch(`${API_BASE}/applications/${kind}`, {
+    return await fetch(`${API_BASE}/applications/${kind}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         'Idempotency-Key': idempotencyKey,
       },
-      body: JSON.stringify({
-        idempotencyKey,
-        ...payload,
-        consents: consentRecords,
-        attribution: readAttribution(),
-      }),
+      body: JSON.stringify(body),
     });
   } catch {
+    return null;
+  }
+}
+
+/**
+ * Submits an application. Resolves with a `SubmitResult`; it never throws.
+ *
+ * On `attribution_contains_personal_data` it retries once with the attribution block
+ * dropped, as the contract directs: the application matters more than the campaign code.
+ */
+export async function submitApplication(
+  kind: ApplicationKind,
+  application: StudentApplication | HouseholdApplication,
+  consents: ConsentSubmission[],
+  idempotencyKey: string,
+  formToken: string | null = null,
+): Promise<SubmitResult> {
+  const attribution = attributionForSubmission();
+  const base: Record<string, unknown> = {
+    ...application,
+    consents,
+    website: '', // honeypot: always submitted empty by a real person
+    formToken,
+  };
+
+  let response = await post(kind, attribution ? { ...base, attribution } : base, idempotencyKey);
+  if (!response) {
     return {
       ok: false,
       kind: 'network',
@@ -240,45 +404,58 @@ export async function submitApplication(
     };
   }
 
-  const body = await parseBody(response);
-
-  if (response.ok) {
-    if (typeof body.reference === 'string' && body.reference.trim()) {
-      return { ok: true, reference: body.reference.trim() };
+  if (!response.ok) {
+    const errorBody = await parseBody<ApiError>(response);
+    if (errorBody.error?.code === 'attribution_contains_personal_data' && attribution) {
+      const retry = await post(kind, base, idempotencyKey);
+      if (retry) response = retry;
+    } else {
+      return mapError(response, errorBody);
     }
-    return {
-      ok: false,
-      kind: 'server',
-      message:
-        'Your application was received but no reference came back. Email how-network@healthrytix.com before you submit it again.',
-    };
   }
 
-  if (response.status === 422 && body.errors && typeof body.errors === 'object') {
+  if (!response.ok) return mapError(response, await parseBody<ApiError>(response));
+
+  const body = await parseBody<ApiSuccess>(response);
+  const reference = body.application?.reference?.trim();
+  if (reference) {
     return {
-      ok: false,
-      kind: 'field',
-      errors: body.errors,
-      message: body.message ?? 'Please check the highlighted answers and submit again.',
-    };
-  }
-  if (response.status === 409) {
-    return {
-      ok: false,
-      kind: 'capacity',
-      message: body.message ?? 'The places for that city are already taken. Choose another city, or email us to be waitlisted.',
-    };
-  }
-  if (response.status === 425 || response.status === 503) {
-    return {
-      ok: false,
-      kind: 'not-open',
-      message: body.message ?? 'Applications are not open at the moment.',
+      ok: true,
+      reference: reference.toUpperCase(),
+      nextSteps: body.nextSteps ?? '',
+      maskedEmail: body.acknowledgement?.maskedEmail,
     };
   }
   return {
     ok: false,
     kind: 'server',
-    message: body.message ?? 'Something went wrong at our end and your application was not saved. Please try again shortly.',
+    message:
+      'Your application was received but no reference came back. Email how-network@healthrytix.com before you submit it again.',
   };
 }
+
+/** Starts a withdrawal. The backend always accepts, so a reference cannot be probed. */
+export async function requestWithdrawal(reference: string, email: string): Promise<{ ok: boolean; message: string }> {
+  try {
+    const response = await fetch(`${API_BASE}/withdrawals`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ reference: reference.trim().toUpperCase(), email: email.trim() }),
+    });
+    const body = await parseBody<{ message?: string } & ApiError>(response);
+    if (response.ok) {
+      return {
+        ok: true,
+        message:
+          body.message ??
+          'If that reference and email match an application, we have emailed a confirmation link to that address. Follow the link to confirm the withdrawal.',
+      };
+    }
+    return { ok: false, message: body.error?.message ?? 'We could not start the withdrawal. Please email us instead.' };
+  } catch {
+    return { ok: false, message: 'We could not reach the application service. Please email us instead.' };
+  }
+}
+
+/** Application reference format from the contract: PLS-S-XXXXXXXX or PLS-H-XXXXXXXX. */
+export const REFERENCE_RE = /^PLS-[SH]-[0-9A-HJKMNP-TV-Z]{8}$/;

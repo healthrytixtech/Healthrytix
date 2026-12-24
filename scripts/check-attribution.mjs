@@ -80,15 +80,25 @@ store.clear();
 visit('https://healthrytix.com/pulse/?utm_medium=email', 'https://news.example.com/article?reader=someone%40example.com');
 api.captureAttribution();
 a = api.readAttribution();
-check('referrer stored as origin + path', a.referrer === 'https://news.example.com/article');
-check('referrer query string dropped', !String(a.referrer).includes('reader'));
+// The backend contract takes a referrer HOST only: no scheme, no path, no query.
+check('referrer stored as host only', a.referrerHost === 'news.example.com');
+check('referrer path and query dropped', !JSON.stringify(a).includes('article') && !JSON.stringify(a).includes('reader'));
 check('utm_medium captured', a.utmMedium === 'email');
 
 // Same-site navigation is not a campaign referral.
 store.clear();
 visit('https://healthrytix.com/pulse/pilot/', 'https://healthrytix.com/pulse/');
 api.captureAttribution();
-check('same-site referrer ignored', api.readAttribution().referrer === undefined);
+check('same-site referrer ignored', api.readAttribution().referrerHost === undefined);
+
+// A UTM value that looks like personal data is dropped, not sent
+// (the backend rejects it with 422 attribution_contains_personal_data).
+store.clear();
+visit('https://healthrytix.com/pulse/?utm_source=someone%40example.com&utm_campaign=%2B919876543210');
+api.captureAttribution();
+a = api.readAttribution();
+check('email-looking utm value dropped', a.utmSource === undefined);
+check('phone-looking utm value dropped', a.utmCampaign === undefined);
 
 // Only the six approved parameters are ever read.
 store.clear();

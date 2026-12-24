@@ -1,9 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { consents, recruitment } from '../../content/pulse';
 import {
-  buildConsentRecords,
+  TEXT_MAX,
+  TEXT_MIN,
+  consentPayload,
+  consents,
+  householdAvailabilityOptions,
+  howHeardOptions,
+  recruitment,
+} from '../../content/pulse';
+import {
   newIdempotencyKey,
   submitApplication,
+  type CityId,
   type HouseholdApplication,
 } from '../../lib/pulse-api';
 import { PageHero, Section } from '../../components/ui';
@@ -17,6 +25,7 @@ import {
   EMAIL_RE,
   Honeypot,
   OpeningSoonNotice,
+  NumberInput,
   SelectField,
   SubmissionStatus,
   SubmitPanel,
@@ -29,41 +38,44 @@ import {
 } from '../../components/pulse/PulseForm';
 
 /**
- * Adults are asked for as a range, never as people. Names, ages and contact details of
+ * Adults are asked for as a count, never as people. Names, ages and contact details of
  * other adults are collected later, from those adults themselves — a coordinator cannot
- * consent on their behalf (register sections 2 and 3).
+ * consent on their behalf (register sections 2 and 3). The backend rejects anything more.
  */
-const ADULT_RANGES = ['1 adult (just me)', '2 adults', '3 adults', '4 adults', '5 or more adults', 'Not sure yet'];
+const ADULTS_MIN = 1;
+const ADULTS_MAX = 12;
 
-const HEARD_FROM = [
-  'A Healthrytix website or email',
-  'A neighbour, friend or family member',
-  'A community or residents’ group',
-  'Social media',
-  'A news article or newsletter',
-  'Somewhere else',
-];
-
-const INTEREST_MIN = 60;
+const PHONE_RE = /^(\+91[-\s]?)?[6-9]\d{9}$|^\+\d{8,15}$/;
 
 function validate(form: FormData): FieldErrors {
   const errors: FieldErrors = {};
   const value = (key: string) => String(form.get(key) ?? '').trim();
 
-  if (!value('coordinatorName')) errors.coordinatorName = 'Enter your full name.';
-  if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com. We reply by email only.';
+  if (value('coordinatorName').length < 2) errors.coordinatorName = 'Enter your full name.';
+  if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com.';
+  const phone = value('phone').replace(/[\s()-]/g, '');
+  if (phone && !PHONE_RE.test(phone))
+    errors.phone = 'Enter a 10-digit Indian mobile number, or a number with its country code, or leave this blank.';
   if (!value('city')) errors.city = 'Choose the pilot city your household is in.';
-  if (form.get('confirmedAge') !== 'on')
-    errors.confirmedAge = `Tick this to confirm you are ${recruitment.minimumAge} or over. Only adults can take part.`;
-  if (!value('adultsRange')) errors.adultsRange = 'Choose roughly how many adults might take part.';
-  if (value('interest').length < INTEREST_MIN)
-    errors.interest = `Tell us a little more: at least ${INTEREST_MIN} characters.`;
-  if (!value('heardFrom')) errors.heardFrom = 'Choose how you heard about the pilot.';
+  if (form.get('coordinatorIsAdult') !== 'on')
+    errors.coordinatorIsAdult = `Tick this to confirm you are ${recruitment.minimumAge} or over. Only adults can take part.`;
+  if (value('locality').length < 2) errors.locality = 'Enter your neighbourhood or ward. We do not want a full address.';
+  const adults = Number(value('adultsInHouseholdEstimate'));
+  if (!Number.isInteger(adults) || adults < ADULTS_MIN || adults > ADULTS_MAX)
+    errors.adultsInHouseholdEstimate = `Enter a whole number between ${ADULTS_MIN} and ${ADULTS_MAX}. A count only, not names.`;
+  if (value('interest').length < TEXT_MIN) errors.interest = `Tell us a little more: at least ${TEXT_MIN} characters.`;
+  if (!value('availability')) errors.availability = 'Choose when your household could usually take part.';
+  if (form.get('willingToGiveFeedback') !== 'on')
+    errors.willingToGiveFeedback =
+      'Tick this to confirm your household is willing to give product feedback. It is one of the approved selection conditions.';
   if (form.get('applicationConsent') !== 'on')
-    errors.applicationConsent = 'Tick the required consent so we can register your household’s interest.';
+    errors.applicationConsent = 'Tick the required consent so we can register your household\u2019s interest.';
 
   return errors;
 }
+
+/** Maps a backend field path onto the input that carries it. */
+const FIELD_TO_INPUT: Record<string, string> = { consents: 'applicationConsent' };
 
 export default function HouseholdApply() {
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -82,7 +94,7 @@ export default function HouseholdApply() {
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (String(data.get('company') ?? '').trim() || tooFast()) return;
+    if (String(data.get('website') ?? '').trim() || tooFast()) return;
 
     const found = validate(data);
     setErrors(found);
@@ -90,21 +102,24 @@ export default function HouseholdApply() {
     if (focusFirstError(form, found)) return;
 
     const payload: HouseholdApplication = {
+      city: String(data.get('city') ?? '') as CityId,
       coordinatorName: String(data.get('coordinatorName') ?? '').trim(),
       email: String(data.get('email') ?? '').trim(),
-      city: String(data.get('city') ?? ''),
-      confirmedAge: true,
-      adultsRange: String(data.get('adultsRange') ?? ''),
+      coordinatorIsAdult: true,
+      locality: String(data.get('locality') ?? '').trim(),
+      adultsInHouseholdEstimate: Number(String(data.get('adultsInHouseholdEstimate') ?? '')),
       interest: String(data.get('interest') ?? '').trim(),
-      feedbackWilling: data.get('feedbackWilling') === 'on',
-      heardFrom: String(data.get('heardFrom') ?? ''),
+      availability: String(data.get('availability') ?? ''),
+      willingToGiveFeedback: true,
     };
+    const phone = String(data.get('phone') ?? '').replace(/[\s()-]/g, '');
+    if (phone) payload.phone = phone;
 
     setPending(true);
     const result = await submitApplication(
       'household',
       payload,
-      buildConsentRecords(true, data.get('marketingConsent') === 'on'),
+      consentPayload(data.get('marketingConsent') === 'on'),
       newIdempotencyKey(),
     );
     setPending(false);
@@ -114,9 +129,11 @@ export default function HouseholdApply() {
       return;
     }
     if (result.kind === 'field') {
-      setErrors(result.errors);
+      const mapped: FieldErrors = {};
+      for (const [field, text] of Object.entries(result.errors)) mapped[FIELD_TO_INPUT[field] ?? field] = text;
+      setErrors(mapped);
       setMessage(result.message);
-      focusFirstError(form, result.errors);
+      focusFirstError(form, mapped);
       return;
     }
     setMessage(result.message);
@@ -202,20 +219,56 @@ export default function HouseholdApply() {
                         type="email"
                         required
                         autoComplete="email"
-                        maxLength={160}
-                        hint="The only way we will contact you about this."
+                        maxLength={254}
+                        hint="How we will contact you about this."
                         error={errors.email}
                       />
+                      <TextInput
+                        id="phone"
+                        name="phone"
+                        label="Your mobile number"
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={20}
+                        hint="Optional, and only used if we cannot reach you by email. Never for marketing, and there is no WhatsApp channel for this pilot."
+                        error={errors.phone}
+                      />
                       <CitySelect error={errors.city} />
-                      <SelectField
-                        id="adultsRange"
-                        name="adultsRange"
-                        label="Roughly how many adults might take part?"
+                      <TextInput
+                        id="locality"
+                        name="locality"
+                        label="Your neighbourhood or ward"
                         required
-                        options={ADULT_RANGES}
-                        placeholder="Choose a range"
-                        hint="A range only. We do not want names, ages or contact details for anyone else."
-                        error={errors.adultsRange}
+                        maxLength={120}
+                        hint="A neighbourhood or ward name only. Do not give us a full address."
+                        error={errors.locality}
+                      />
+                      <NumberInput
+                        id="adultsInHouseholdEstimate"
+                        name="adultsInHouseholdEstimate"
+                        label="How many adults might take part?"
+                        required
+                        min={ADULTS_MIN}
+                        max={ADULTS_MAX}
+                        hint="A count only, including you. We do not want names, ages or contact details for anyone else."
+                        error={errors.adultsInHouseholdEstimate}
+                      />
+                      <SelectField
+                        id="availability"
+                        name="availability"
+                        label="When could your household usually take part?"
+                        required
+                        options={householdAvailabilityOptions}
+                        placeholder="Choose one"
+                        error={errors.availability}
+                      />
+                      <SelectField
+                        id="howHeard"
+                        name="howHeard"
+                        label="How did you hear about the pilot?"
+                        options={howHeardOptions}
+                        placeholder="Choose one"
+                        error={errors.howHeard}
                       />
                       <TextArea
                         id="interest"
@@ -223,26 +276,20 @@ export default function HouseholdApply() {
                         label="What would your household like to understand about your local environment?"
                         required
                         className="sm:col-span-2"
-                        hint={`At least ${INTEREST_MIN} characters.`}
+                        maxLength={TEXT_MAX}
+                        hint={`At least ${TEXT_MIN} characters.`}
                         error={errors.interest}
                       />
-                      <SelectField
-                        id="heardFrom"
-                        name="heardFrom"
-                        label="How did you hear about the pilot?"
-                        required
-                        className="sm:col-span-2"
-                        options={HEARD_FROM}
-                        placeholder="Choose one"
-                        error={errors.heardFrom}
-                      />
                       <div className="space-y-4 sm:col-span-2">
-                        <CheckboxField id="confirmedAge" name="confirmedAge" error={errors.confirmedAge}>
+                        <CheckboxField id="coordinatorIsAdult" name="coordinatorIsAdult" error={errors.coordinatorIsAdult}>
                           I confirm I am {recruitment.minimumAge} or over.
                         </CheckboxField>
-                        <CheckboxField id="feedbackWilling" name="feedbackWilling">
-                          Our household would be willing to share practical feedback on how the information reads and
-                          works. (Optional)
+                        <CheckboxField
+                          id="willingToGiveFeedback"
+                          name="willingToGiveFeedback"
+                          error={errors.willingToGiveFeedback}
+                        >
+                          Our household is willing to share practical feedback on how the information reads and works.
                         </CheckboxField>
                       </div>
                       <div className="sm:col-span-2">

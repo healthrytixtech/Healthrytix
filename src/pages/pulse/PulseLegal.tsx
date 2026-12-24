@@ -34,13 +34,14 @@ const privacyBlocks: Block[] = [
     heading: 'What we collect',
     list: [
       'Your name and email address.',
+      'A mobile number. Students must give one; for households it is optional. It is used only if we cannot reach you by email about your application, never for marketing, and never over WhatsApp \u2014 there is no WhatsApp channel for this pilot.',
       'Which of the four pilot cities you would take part in: Mumbai, Bengaluru, Pune or Delhi NCR.',
       'Your confirmation that you are 18 or over.',
-      'Students only: where you study or last studied, and your subject or field of study.',
+      'Students only: where you study or last studied, your course, your year of study and your field of study.',
       'Students only: your confirmation of the weekly time commitment, your motivation and your interest in climate and health.',
-      'Households only: roughly how many adults might take part, given as a range, and what your household would like to understand about its local environment.',
+      'Households only: your neighbourhood or ward, a count of how many adults might take part, when your household is usually available, and what it would like to understand about its local environment. We do not accept a full postal address, and we do not accept anything at all about other adults.',
       'How you heard about the pilot.',
-      'Campaign attribution from the link you arrived through: utm_source, utm_medium, utm_campaign, utm_content, utm_term and ref, plus the page you landed on and the site that referred you. These are campaign codes only. We never put personal information in a URL, and we drop the query string from a referring address before storing it.',
+      'Campaign attribution from the link you arrived through: utm_source, utm_medium, utm_campaign, utm_content, utm_term and ref, plus the path you landed on and the host name of the site that referred you. These are campaign codes only. We never put personal information in a URL; we keep only the host name of a referring site, dropping its path and query string; and a value that looks like an email address or a phone number is discarded rather than stored.',
       'Your consent choices: the exact wording and version you were shown, its purpose, and the time you gave it.',
       'Technical information our hosting keeps for a short time to keep the service secure and working, such as an IP address and the pages requested.',
     ],
@@ -55,7 +56,7 @@ const privacyBlocks: Block[] = [
       'Any diagnosis, symptom, medical record or other health information.',
       'Biometrics, or data from a wearable or fitness device.',
       'A phone number. The pilot communicates by authenticated transactional email only, and there is no WhatsApp channel, so we do not collect a number or a WhatsApp consent we would not use.',
-      'Your date of birth or postal address. A confirmation that you are 18 or over and your city are enough.',
+      'Your date of birth, or a full postal address. A confirmation that you are 18 or over, your city, and for households a neighbourhood, are enough.',
       'Names, ages or contact details of anyone other than you. If your household is selected, each adult is contacted separately and gives their own information themselves.',
     ],
   },
@@ -70,9 +71,9 @@ const privacyBlocks: Block[] = [
   {
     heading: 'The exact consent wording',
     paragraphs: [
-      `Required application consent (${consents.application.id}, version ${consents.application.version}): “${consents.application.text}”`,
+      `Required application consent (${consents.application.key}, version ${consents.application.version}): “${consents.application.text}”`,
       `On the household form the required consent also includes: “${consents.householdAcknowledgement}”`,
-      `Optional marketing consent (${consents.marketing.id}, version ${consents.marketing.version}): “${consents.marketing.text}”`,
+      `Optional marketing consent (${consents.marketing.key}, version ${consents.marketing.version}): “${consents.marketing.text}”`,
     ],
   },
   {

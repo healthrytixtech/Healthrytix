@@ -253,3 +253,61 @@ the flag is not `live`, so nothing depends on it yet.
 Component decomposition within the pages, exact Tailwind utility choices inside the token set,
 the shared form primitives' file layout, and the wording of validation messages (following
 `Contact.tsx`'s plain, instructional tone).
+
+---
+
+## Addendum, same day: reconciled against the published API contract
+
+The backend's `docs/api-contract.md` ("public API contract v1", marked **frozen for the
+public website's forms") appeared after the pages were first built, and the client was
+reconciled against it. The contract rejects unknown request fields with `422`, so matching
+it exactly is not optional. What changed, and what it costs:
+
+| Assumed | Contract | Resolution |
+|---|---|---|
+| `POST /api/pulse/applications/{kind}` | `/api/pulse/v1/applications/{kind}` | Client updated; nginx note updated. |
+| `{ errors: { field: msg } }` on 422 | `{ error: { code, message, fields: [{field, code, message}] } }` | Client parses the real envelope and maps `fields[].field` onto inputs. |
+| Three failure kinds | Twelve stable `error.code` values | Each of `city_capacity_closed`, `duplicate_application`, `consent_version_stale`, `applications_closed`, `collection_not_open`, `rate_limited`, `validation_error`, `attribution_contains_personal_data` now has its own copy. `attribution_contains_personal_data` retries once with attribution dropped. |
+| Honeypot named `company` | Named `website` | Renamed. |
+| `city` is the city name | `city` is one of four fixed ids | The select now submits `mumbai`/`bengaluru`/`pune`/`delhi-ncr`. |
+| Referrer as origin + path | Referrer **host only** | Only the host is stored. A UTM value that looks like an email or a phone number is now dropped client-side rather than sent. |
+| Reference at the body root | `application.reference`, format `PLS-[SH]-[Crockford8]` | Client reads the nested field and uppercases it. |
+| Two consents | Four documents: `privacy-notice`, `pilot-terms`, `application-consent`, `marketing-consent`, each with a server-issued `version` | `consentPayload()` sends all four. One required tickbox still covers the three required documents, and its text says the applicant has read and accepts the notice and the terms, with links to both. `fetchConsentDocuments()` and `fetchPilotConfig()` exist so the form can display and echo the server's live version; the static `CONSENT_VERSION` is the pre-render fallback. |
+| Free text min 80/60 chars | Min 50 | Lowered to 50, so the form never rejects what the server accepts. |
+
+### Three substantive reversals the founder should know about
+
+1. **A phone number is now collected** — required for students, optional for households,
+   because the contract requires it. This reverses design call 3, which argued no phone
+   number had an approved use. It is defensible under register §3 ("only necessary contact
+   and application information"), and it is not on decision 16's forbidden list. The form
+   and the privacy notice both state that it is used only if email fails, never for
+   marketing, and never over WhatsApp. **If the founder stands by email-only contact, the
+   backend must drop the field, not the website.**
+2. **Students are asked for more than planned:** course, year of study, a field-of-study
+   enum, a weekly-availability enum and optional prior experience. All five are required or
+   accepted by the contract and all serve a published selection criterion.
+3. **Households are asked for a locality** (neighbourhood or ward, required by the contract)
+   and an adult **count** 1–12 rather than a range. Still never names, ages or contact
+   details of other adults, which the contract also rejects.
+
+### Added
+
+- `/pulse/withdrawal-confirmed/` — the contract requires this page; the backend redirects to
+  it after a withdrawal token is confirmed. It is `hidden` (noindex, out of the sitemap) and
+  deliberately shows no reference, email or application detail, because the URL is reachable
+  by anyone with the link.
+- `requestWithdrawal()` in the client, for the `POST /withdrawals` route.
+
+### Still not wired up, by choice
+
+`GET /coverage` is not fetched. The city matrix is rendered from `pulseCities` in content
+instead. All sixteen combinations are `under-verification`, the contract returns
+`evidence: null` for every one of them, and the matrix must pre-render for SEO and for
+visitors without JavaScript. **When the first combination is signed off as `available` or
+`limited`, this must change:** register §6 and the contract both require `source`,
+`classification`, `geographicCoverage`, `dataTimestamp` and `limitations` to be shown for
+any such layer, and content alone cannot carry that honestly.
+
+`GET /form-token` is likewise not fetched; the client sends `formToken: null`, which the
+contract accepts at launch (`FORM_TOKEN_REQUIRED=false`).

@@ -16,6 +16,7 @@ import PulsePilot from './pages/pulse/Pilot';
 import StudentApply from './pages/pulse/StudentApply';
 import HouseholdApply from './pages/pulse/HouseholdApply';
 import { PulsePrivacy, PulseTerms } from './pages/pulse/PulseLegal';
+import WithdrawalConfirmed from './pages/pulse/WithdrawalConfirmed';
 import { faqs, pulseMeta } from './content/pulse';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -184,6 +185,16 @@ export const routes: Route[] = [
       description: pulseMeta.household.description,
       isPartOf: { '@id': 'https://healthrytix.com/#website' },
     },
+  },
+  {
+    // Reached only from the withdrawal confirmation link in the backend's email, so it is
+    // kept out of the sitemap and marked noindex. The backend redirects here.
+    path: '/pulse/withdrawal-confirmed/',
+    title: 'Withdrawal Confirmed | PriSEHAT Pulse Pilot | Healthrytix',
+    description: 'Your PriSEHAT Pulse pilot application has been withdrawn.',
+    crumbs: [...pulseCrumbs, { label: 'Withdrawal confirmed', href: '/pulse/withdrawal-confirmed/' }],
+    render: () => <WithdrawalConfirmed />,
+    hidden: true,
   },
   {
     path: '/pulse/privacy/',
