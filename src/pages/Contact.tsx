@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Mail, MapPin } from 'lucide-react';
 import { addressLine, company } from '../content/site';
 import { enquiryMailto, enquiryTypes, type Enquiry } from '../lib/contact';
-import { CheckList, PageHero, Section, cx } from '../components/ui';
+import { CheckList, PageHero, Section, cx, primaryActionClass } from '../components/ui';
 
 type Errors = Partial<Record<keyof Enquiry | 'consent', string>>;
 
@@ -20,7 +20,7 @@ function validate(data: Enquiry, consent: boolean): Errors {
 }
 
 const inputClass =
-  'mt-2 block w-full rounded-lg border bg-white px-4 py-3 text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none focus:ring-2 focus:ring-leaf/40';
+  'mt-2 block w-full rounded-lg border bg-white px-4 py-3 text-ink placeholder:text-muted/70 focus:border-neelam focus:outline-none focus:ring-2 focus:ring-neelam/40';
 
 function Field({
   id,
@@ -96,7 +96,7 @@ export default function Contact() {
               Describe your organisation, your area of interest and the collaboration you have in mind. We’ll reply by
               email.
             </p>
-            <p className="mt-10 text-sm font-semibold text-leaf-dark">We partner with</p>
+            <p className="mt-10 text-sm font-semibold text-jade">We partner with</p>
             <CheckList
               className="mt-4 text-ink"
               items={[
@@ -148,7 +148,7 @@ export default function Contact() {
               </div>
               <div className="sm:col-span-2">
                 <label className="flex items-start gap-3 text-ink">
-                  <input type="checkbox" name="consent" aria-invalid={!!errors.consent} aria-describedby={describedBy('consent')} className="mt-1 h-5 w-5 shrink-0 rounded border-line accent-teal" />
+                  <input type="checkbox" name="consent" aria-invalid={!!errors.consent} aria-describedby={describedBy('consent')} className="mt-1 h-5 w-5 shrink-0 rounded border-line accent-neelam" />
                   <span>I agree that Healthrytix may use these details to respond to this enquiry.</span>
                 </label>
                 {errors.consent && (
@@ -158,13 +158,13 @@ export default function Contact() {
                 )}
               </div>
             </div>
-            <button type="submit" className="mt-8 inline-flex min-h-12 items-center rounded-lg bg-teal px-6 font-semibold text-white transition-colors hover:bg-ink">
+            <button type="submit" className={cx('mt-8 inline-flex min-h-12 items-center rounded-button px-6 font-semibold', primaryActionClass)}>
               Email your enquiry
             </button>
             <p className="mt-3 text-sm text-muted">This opens your email app with your enquiry filled in, ready to send.</p>
             <div aria-live="polite" className="mt-5 text-sm leading-relaxed">
               {opened && (
-                <p className="rounded-lg bg-leaf-soft p-4 text-teal">
+                <p className="rounded-card bg-jade-soft p-4 text-neelam-deep">
                   Your email app should now be open with your enquiry filled in. Send it from there. If nothing opened,
                   email us directly at{' '}
                   <a href={`mailto:${company.email}`} className="font-semibold underline">

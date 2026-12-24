@@ -40,7 +40,7 @@ export function Section({
 
 /** Small sentence-case label naming what a section is about. Use only where it adds information. */
 export function Kicker({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx('text-sm font-semibold text-leaf-dark', className)}>{children}</p>;
+  return <p className={cx('text-sm font-semibold text-jade', className)}>{children}</p>;
 }
 
 export function SectionHead({
@@ -69,10 +69,20 @@ export function SectionHead({
 
 type ButtonVariant = 'primary' | 'secondary' | 'onDark' | 'ghostDark';
 
+// Amber carries the primary action (brand decision 15: Amber for heat/action signals).
+// Rest state is #1B1B1B on amber (5.41:1, as verified in the brand file). The file's
+// amber-hover is too dark for #1B1B1B (3.43:1), so hover pairs it with white (5.02:1);
+// both states clear WCAG AA. See docs/superpowers/specs/2026-12-25-five-gem-reskin-design.md
+/**
+ * The primary action style, exported so hand-rolled buttons (the header CTA, the
+ * contact submit) stay in step with ButtonLink instead of redefining it.
+ */
+export const primaryActionClass = 'bg-amber text-[#1B1B1B] transition-colors hover:bg-amber-hover hover:text-white';
+
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-teal text-white hover:bg-ink',
-  secondary: 'border border-teal/25 bg-white text-teal hover:border-teal hover:bg-paper',
-  onDark: 'bg-leaf text-ink hover:bg-white',
+  primary: primaryActionClass,
+  secondary: 'border border-neelam bg-white text-neelam-deep hover:bg-neelam-tint',
+  onDark: 'bg-amber text-[#1B1B1B] hover:bg-white hover:text-neelam-deep',
   ghostDark: 'border border-white/30 text-white hover:border-white hover:bg-white/10',
 };
 
@@ -92,7 +102,7 @@ export function ButtonLink({
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener' } : {})}
       className={cx(
-        'inline-flex min-h-12 items-center gap-2 rounded-lg px-5 text-[0.95rem] font-semibold transition-colors',
+        'inline-flex min-h-12 items-center gap-2 rounded-button px-5 text-[0.95rem] font-semibold transition-colors',
         buttonStyles[variant],
       )}
     >
@@ -112,7 +122,7 @@ export function TextLink({ href, children, external }: { href: string; children:
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener' } : {})}
-      className="inline-flex items-center gap-1 font-semibold text-teal underline decoration-leaf decoration-2 underline-offset-[6px] transition-colors hover:text-navy hover:decoration-navy"
+      className="inline-flex items-center gap-1 font-semibold text-neelam-deep underline decoration-jade decoration-2 underline-offset-[6px] transition-colors hover:text-neelam hover:decoration-amber"
     >
       {children}
       {external && (
@@ -127,8 +137,8 @@ export function TextLink({ href, children, external }: { href: string; children:
 
 export function Notice({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <aside className={cx('flex gap-3 rounded-lg border border-line bg-paper p-5 text-sm leading-relaxed text-muted', className)}>
-      <Info aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+    <aside className={cx('flex gap-3 rounded-card border border-line bg-neelam-tint p-5 text-sm leading-relaxed text-muted', className)}>
+      <Info aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-neelam" />
       <div>{children}</div>
     </aside>
   );
@@ -141,7 +151,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
     <nav aria-label="Breadcrumb" className="mb-8 text-sm">
       <ol className="flex flex-wrap items-center gap-2 text-muted">
         <li>
-          <a href="/" className="hover:text-teal hover:underline">
+          <a href="/" className="hover:text-neelam hover:underline">
             Home
           </a>
         </li>
@@ -157,7 +167,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
                   {c.label}
                 </span>
               ) : (
-                <a href={c.href} className="hover:text-teal hover:underline">
+                <a href={c.href} className="hover:text-neelam hover:underline">
                   {c.label}
                 </a>
               )}
@@ -207,7 +217,7 @@ export function PageHero({
 export function CtaBand({ title, body, href, label }: { title: string; body: string; href: string; label: string }) {
   return (
     <Section tone="paper" labelledBy="cta-title">
-      <div className="grid gap-8 border-t-4 border-leaf pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div className="grid gap-8 border-t-4 border-amber pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div className="max-w-2xl">
           <h2 id="cta-title" className="font-display text-3xl font-semibold tracking-tightest text-ink sm:text-4xl">
             {title}
@@ -227,7 +237,7 @@ export function CheckList({ items, className }: { items: string[]; className?: s
     <ul className={cx('space-y-3', className)}>
       {items.map((item) => (
         <li key={item} className="flex gap-3 leading-relaxed">
-          <span aria-hidden className="mt-[0.6em] h-1.5 w-4 shrink-0 rounded-full bg-leaf" />
+          <span aria-hidden className="mt-[0.6em] h-1.5 w-4 shrink-0 rounded-full bg-jade" />
           <span>{item}</span>
         </li>
       ))}

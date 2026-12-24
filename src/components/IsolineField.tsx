@@ -11,9 +11,9 @@ function lerp(a: number, b: number, t: number) {
   return Math.round(a + (b - a) * t);
 }
 
-// Navy (#293E76) at the centre blending to leaf (#42B54B) at the edge.
+// Neelam-deep (#133863) at the centre blending to jade (#1F7A5C) at the edge.
 function ringColour(t: number) {
-  return `rgb(${lerp(0x29, 0x42, t)},${lerp(0x3e, 0xb5, t)},${lerp(0x76, 0x4b, t)})`;
+  return `rgb(${lerp(0x13, 0x1f, t)},${lerp(0x38, 0x7a, t)},${lerp(0x63, 0x5c, t)})`;
 }
 
 function ringPath(k: number) {
@@ -67,14 +67,14 @@ export function IsolineField() {
         ))}
         {labels.map((l, i) => (
           <g key={l.text} className="isoline-label" style={{ animationDelay: `${1100 + i * 120}ms` }}>
-            <circle cx={l.x} cy={l.y} r={4} fill="#ED3D23" />
-            <text x={l.x + 10} y={l.y + 5} className="fill-teal font-sans text-[15px] font-medium">
+            <circle cx={l.x} cy={l.y} r={4} fill="#D97706" />
+            <text x={l.x + 10} y={l.y + 5} className="fill-ink font-sans text-[15px] font-medium">
               {l.text}
             </text>
           </g>
         ))}
       </svg>
-      <div className="absolute left-1/2 top-1/2 flex h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_10px_40px_-10px_rgba(41,62,118,0.35)]">
+      <div className="absolute left-1/2 top-1/2 flex h-[26%] w-[26%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_10px_40px_-10px_rgba(19,56,99,0.35)]">
         <img src="/img/healthrytix-mark-128.png" alt="" width={128} height={125} className="h-[68%] w-auto" />
       </div>
     </div>

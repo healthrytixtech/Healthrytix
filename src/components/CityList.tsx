@@ -9,7 +9,7 @@ export function CityList({ cities, variant = 'exposures' }: { cities: City[]; va
           {variant === 'exposures' ? (
             <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={`Focus areas in ${c.name}`}>
               {c.exposures.map((e) => (
-                <li key={e} className="rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-medium text-teal">
+                <li key={e} className="rounded-full bg-jade-soft px-2.5 py-1 text-xs font-medium text-neelam-deep">
                   {e}
                 </li>
               ))}

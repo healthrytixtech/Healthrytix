@@ -68,7 +68,7 @@ export default function Pillar({ pillar }: { pillar: PillarData }) {
           <li className="rounded-xl bg-navy-deep p-6 text-white">
             <p className="font-display text-lg font-semibold">PriSEHAT</p>
             <p className="mt-2 text-sm leading-relaxed text-white/75">The intelligence layer behind every pillar.</p>
-            <a href="/prisehat/" className="mt-4 inline-block font-semibold text-leaf underline underline-offset-4 hover:text-white">
+            <a href="/prisehat/" className="mt-4 inline-block font-semibold text-jade-soft underline underline-offset-4 hover:text-white">
               Explore PriSEHAT
             </a>
           </li>

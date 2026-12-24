@@ -19,7 +19,7 @@ export default function Home() {
       <section aria-labelledby="hero-title" className="overflow-hidden border-b border-line bg-gradient-to-b from-paper to-white">
         <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
           <div>
-            <p className="mb-5 text-sm font-semibold text-leaf-dark">Health intelligence for a changing climate</p>
+            <p className="mb-5 text-sm font-semibold text-jade">Health intelligence for a changing climate</p>
             <h1
               id="hero-title"
               className="font-display text-[2.75rem] font-semibold leading-[1.02] tracking-tightest text-ink sm:text-7xl"
@@ -80,12 +80,12 @@ export default function Home() {
             </div>
           </div>
           <figure className="rounded-2xl bg-paper p-8 sm:p-10">
-            <figcaption className="text-sm font-semibold text-leaf-dark">What we connect</figcaption>
+            <figcaption className="text-sm font-semibold text-jade">What we connect</figcaption>
             <ul className="mt-6 font-display text-4xl font-semibold leading-tight tracking-tightest text-ink sm:text-5xl">
               <li>Environment</li>
-              <li><span aria-hidden className="text-leaf">+ </span>Body</li>
-              <li><span aria-hidden className="text-leaf">+ </span>Mind</li>
-              <li><span aria-hidden className="text-leaf">+ </span>Lifestyle</li>
+              <li><span aria-hidden className="text-jade">+ </span>Body</li>
+              <li><span aria-hidden className="text-jade">+ </span>Mind</li>
+              <li><span aria-hidden className="text-jade">+ </span>Lifestyle</li>
             </ul>
             <p className="mt-6 border-t border-line pt-5 text-lg font-medium text-navy">= Health resilience</p>
           </figure>
@@ -121,9 +121,9 @@ export default function Home() {
       <section aria-labelledby="prisehat-title" className="bg-white py-20 sm:py-24">
         <Container>
           <div className="relative overflow-hidden rounded-3xl bg-navy-deep px-7 py-14 text-white sm:px-14 sm:py-16">
-            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border-[28px] border-leaf/15" />
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border-[28px] border-amber/20" />
             <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-44 w-44 rounded-full border-[14px] border-white/5" />
-            <p className="relative text-sm font-semibold text-leaf">Powered by PriSEHAT</p>
+            <p className="relative text-sm font-semibold text-jade-soft">Powered by PriSEHAT</p>
             <h2 id="prisehat-title" className="relative mt-4 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tightest sm:text-[2.6rem]">
               Climate-aware preventive health intelligence, connected to everyday life.
             </h2>

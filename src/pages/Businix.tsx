@@ -110,7 +110,7 @@ function PassportCard() {
           {passportDimensions.map((d) => (
             <li key={d} className="flex items-center justify-between gap-4 py-2.5 text-sm">
               <span className="text-ink">{d}</span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#55696E]">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted">
                 <CircleDashed aria-hidden className="h-3.5 w-3.5" />
                 Not assessed
               </span>
@@ -321,7 +321,7 @@ export default function Businix() {
             const s = levelStyle[e.level];
             const Icon = s.icon;
             return (
-              <li key={e.level} className="flex flex-col rounded-2xl bg-white p-7 shadow-[0_1px_0_#DDE7E5]">
+              <li key={e.level} className="flex flex-col rounded-2xl bg-white p-7 shadow-[0_1px_0_#E2E8F0]">
                 <div className="flex items-center justify-between">
                   <span className={cx('inline-flex h-11 min-w-11 items-center justify-center rounded-xl px-3 font-display font-semibold', s.badge)}>
                     <span className="sr-only">Level </span>

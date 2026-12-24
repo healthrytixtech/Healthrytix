@@ -100,7 +100,7 @@ function LegalPage({ slug, label, kicker, title, lead, blocks }: { slug: string;
                 </p>
               ))}
               {b.list && (
-                <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-leaf">
+                <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-jade">
                   {b.list.map((li) => (
                     <li key={li}>{li}</li>
                   ))}
