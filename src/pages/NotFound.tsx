@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <section className="bg-paper">
       <Container className="py-24 sm:py-32">
-        <p className="text-sm font-semibold text-leaf-dark">Page not found</p>
+        <p className="text-sm font-semibold text-jade">Page not found</p>
         <h1 className="mt-4 max-w-2xl font-display text-5xl font-semibold tracking-tightest text-ink">
           This page doesn’t exist.
         </h1>

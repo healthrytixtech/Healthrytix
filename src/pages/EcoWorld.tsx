@@ -84,7 +84,7 @@ export default function EcoWorld() {
         </SectionHead>
         <dl className="grid gap-10 md:grid-cols-3">
           {principles.map((pr) => (
-            <div key={pr.title} className="border-t-2 border-leaf pt-5">
+            <div key={pr.title} className="border-t-2 border-jade pt-5">
               <dt className="font-display text-xl font-semibold text-ink">{pr.title}</dt>
               <dd className="mt-3 leading-relaxed text-muted">{pr.body}</dd>
             </div>

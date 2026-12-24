@@ -36,7 +36,7 @@ export default function About() {
         </h2>
         <div className="grid gap-px overflow-hidden rounded-2xl bg-line md:grid-cols-2">
           <div className="bg-white p-8 sm:p-12">
-            <p className="text-sm font-semibold text-leaf-dark">Our vision</p>
+            <p className="text-sm font-semibold text-jade">Our vision</p>
             <p className="mt-4 font-display text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-3xl">
               Defining how eco-lifestyle signals help people detect health stress early due to climate change and prevent
               illness.

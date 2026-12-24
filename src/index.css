@@ -3,6 +3,35 @@
 @tailwind utilities;
 
 @layer base {
+  /* Healthrytix five-gem brand tokens v1.0.
+     Canonical signed-off source: docs/brand/healthrytix-five-gem-brand-tokens.css
+     Tailwind (tailwind.config.js) is the styling mechanism; these custom properties
+     are exposed for the few places that need raw CSS, such as SVG fills. */
+  :root {
+    --gem-neelam-deep: #133863;
+    --gem-neelam-mid: #1e5699;
+    --gem-neelam-tint: #ebf2fa;
+    --gem-jade: #1f7a5c;
+    --gem-jade-soft: #e6f4ef;
+    --gem-amber: #d97706;
+    --gem-amber-hover: #b45309;
+    --gem-amber-soft: #fef3c7;
+    --gem-quartz: #f7f9fb;
+    --gem-quartz-border: #e2e8f0;
+    --gem-mica: #efece6;
+    --gem-mica-muted: #8a8175;
+    --gem-earth-dark: #575047;
+
+    /* Telemetry semantics — retain these meanings everywhere.
+       Never communicate risk, verification or health status by colour alone;
+       always pair colour with text, icons or labels. */
+    --signal-heat: var(--gem-amber);
+    --signal-air: var(--gem-neelam-mid);
+    --signal-green-space: var(--gem-jade);
+    --signal-place: var(--gem-mica-muted);
+
+    color-scheme: light;
+  }
   html {
     scroll-padding-top: 96px;
     -webkit-text-size-adjust: 100%;
@@ -11,12 +40,24 @@
     @apply bg-white font-sans text-ink antialiased;
     min-width: 320px;
   }
+  /* Brand typography for headings. Deliberately no colour here: a base-layer
+     rule applied directly to the element beats the colour inherited from an
+     ancestor, so setting it would turn headings inside dark sections
+     (Section tone="navy" / "forest") dark-on-dark. Headings inherit instead. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
   ::selection {
-    background: #cdebcf;
-    color: #172c31;
+    background: var(--gem-neelam-tint);
+    color: var(--gem-neelam-deep);
   }
   :focus-visible {
-    outline: 3px solid #42b54b;
+    outline: 3px solid var(--gem-neelam-mid);
     outline-offset: 3px;
     border-radius: 4px;
   }

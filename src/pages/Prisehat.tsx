@@ -112,8 +112,8 @@ export default function Prisehat() {
               </TextLink>
             </div>
           </div>
-          <figure className="rounded-2xl bg-white p-8 shadow-[0_1px_0_#DDE7E5]">
-            <figcaption className="text-sm font-semibold text-leaf-dark">Signals PriSEHAT brings together</figcaption>
+          <figure className="rounded-2xl bg-white p-8 shadow-[0_1px_0_#E2E8F0]">
+            <figcaption className="text-sm font-semibold text-jade">Signals PriSEHAT brings together</figcaption>
             <dl className="mt-5 divide-y divide-line">
               {[
                 ['Environment', 'Heat, humidity, air quality, green space'],
@@ -139,7 +139,7 @@ export default function Prisehat() {
         <ul className="grid gap-6 md:grid-cols-3">
           {pulseLayers.map(({ icon: Icon, title, body, href, link }) => (
             <li key={title} className="flex flex-col rounded-2xl border border-line p-7">
-              <Icon aria-hidden className="h-7 w-7 text-leaf-dark" strokeWidth={1.75} />
+              <Icon aria-hidden className="h-7 w-7 text-jade" strokeWidth={1.75} />
               <h3 className="mt-5 font-display text-xl font-semibold text-ink">{title}</h3>
               <p className="mt-2 flex-1 leading-relaxed text-muted">{body}</p>
               <div className="mt-5">

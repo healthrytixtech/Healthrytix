@@ -63,7 +63,7 @@ export default function Pulse() {
         <ul className="grid gap-6 md:grid-cols-2">
           {areas.map(({ icon: Icon, title, body, href, link }) => (
             <li key={title} className="flex flex-col rounded-2xl border border-line p-8">
-              <Icon aria-hidden className="h-7 w-7 text-leaf-dark" strokeWidth={1.75} />
+              <Icon aria-hidden className="h-7 w-7 text-jade" strokeWidth={1.75} />
               <h3 className="mt-5 font-display text-xl font-semibold text-ink">{title}</h3>
               <p className="mt-2 flex-1 max-w-prose leading-relaxed text-muted">{body}</p>
               <div className="mt-5">
@@ -79,7 +79,7 @@ export default function Pulse() {
       <Section tone="navy" labelledBy="mumbai-title">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
           <div>
-            <p className="text-sm font-semibold text-leaf">Where Pulse starts</p>
+            <p className="text-sm font-semibold text-jade-soft">Where Pulse starts</p>
             <h2 id="mumbai-title" className="mt-3 font-display leading-[1.12] text-3xl font-semibold tracking-tightest sm:text-[2.6rem]">
               A civic mapping pilot in Mumbai.
             </h2>
@@ -98,7 +98,7 @@ export default function Pulse() {
             <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {stages.map((s, i) => (
                 <li key={s} className="rounded-xl border border-white/15 bg-white/5 p-4">
-                  <span className="font-display text-sm text-leaf">{i + 1}</span>
+                  <span className="font-display text-sm text-jade-soft">{i + 1}</span>
                   <span className="mt-1 block font-display text-lg font-semibold">{s}</span>
                 </li>
               ))}

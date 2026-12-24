@@ -16,11 +16,11 @@ export function Footer() {
           <p className="mt-5 leading-relaxed">{company.footerLine}</p>
           <address className="mt-6 space-y-2 text-sm not-italic">
             <p className="flex gap-2">
-              <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+              <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-jade-soft" />
               {addressLine}
             </p>
             <p className="flex gap-2">
-              <Mail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+              <Mail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-jade-soft" />
               <a href={`mailto:${company.email}`} className="hover:text-white hover:underline">
                 {company.email}
               </a>

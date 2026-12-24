@@ -4,7 +4,11 @@ export type Pillar = {
   slug: PillarSlug;
   name: string;
   short: string;
-  /** Tailwind-friendly accent hex used for the pillar's rule and icon. */
+  /**
+   * Five-gem accent for the pillar's rule, icon and label. Rendered as small
+   * semibold text on white, so each value clears WCAG AA 4.5:1.
+   * Governix = Neelam, Businix = Mica, Innovix = Amber, Wellnix = Jade.
+   */
   accent: string;
   kicker: string;
   summary: string;
@@ -23,7 +27,7 @@ export const pillars: Pillar[] = [
     slug: 'governix',
     name: 'Eco-Governix',
     short: 'Governix',
-    accent: '#293E76',
+    accent: '#133863', // Neelam deep, 11.84:1
     kicker: 'Governance intelligence',
     summary:
       'Climate-health policy intelligence, evidence synthesis, environmental medicine knowledge and governance-to-action resources.',
@@ -69,7 +73,7 @@ export const pillars: Pillar[] = [
     slug: 'businix',
     name: 'Eco-Businix',
     short: 'Businix',
-    accent: '#2A7F35',
+    accent: '#575047', // Mica earth, 7.94:1
     kicker: 'Conscious commerce',
     summary:
       'A curated Indian eco-marketplace for everyday products, with product Eco-Passports that show the evidence behind each environmental claim.',
@@ -117,7 +121,7 @@ export const pillars: Pillar[] = [
     slug: 'innovix',
     name: 'Eco-Innovix',
     short: 'Innovix',
-    accent: '#284952',
+    accent: '#B45309', // Amber deep, 5.02:1
     kicker: 'Innovation network',
     summary:
       'A structured pathway to discover, design, validate, implement and scale climate-health and One Health innovations.',
@@ -164,7 +168,7 @@ export const pillars: Pillar[] = [
     slug: 'wellnix',
     name: 'Eco-Wellnix',
     short: 'Wellnix',
-    accent: '#C2321C',
+    accent: '#1F7A5C', // Jade, 5.25:1
     kicker: 'Planetary wellbeing',
     summary:
       'Climate-adaptive lifestyle guidance, holistic wellness, nutrition experiences, community engagement and funded rewards.',

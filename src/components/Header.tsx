@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { company, nav } from '../content/site';
-import { Container, cx } from './ui';
+import { Container, cx, primaryActionClass } from './ui';
 
 function isActive(path: string, href: string) {
   return href === '/' ? path === '/' : path.startsWith(href);
@@ -63,7 +63,7 @@ export function Header({ path }: { path: string }) {
                 <div
                   id="eco-menu"
                   hidden={!dropdownOpen}
-                  className="absolute left-0 top-full mt-2 w-80 rounded-xl border border-line bg-white p-2 shadow-[0_18px_50px_-12px_rgba(23,44,49,0.25)]"
+                  className="absolute left-0 top-full mt-2 w-80 rounded-xl border border-line bg-white p-2 shadow-dropdown"
                 >
                   <ul>
                     {item.children.map((c) => (
@@ -98,7 +98,7 @@ export function Header({ path }: { path: string }) {
           <a
             href="/contact/"
             aria-current={path === '/contact/' ? 'page' : undefined}
-            className="ml-3 inline-flex min-h-11 items-center rounded-lg bg-teal px-4 text-[0.95rem] font-semibold text-white transition-colors hover:bg-ink"
+            className={cx('ml-3 inline-flex min-h-11 items-center rounded-button px-4 text-[0.95rem] font-semibold', primaryActionClass)}
           >
             Partner with us
           </a>
@@ -123,7 +123,7 @@ export function Header({ path }: { path: string }) {
               <li key={item.href} className="py-1">
                 {item.children ? (
                   <>
-                    <p className="px-1 pb-1 pt-3 text-sm font-semibold text-leaf-dark">{item.label}</p>
+                    <p className="px-1 pb-1 pt-3 text-sm font-semibold text-jade">{item.label}</p>
                     <ul>
                       {item.children.map((c) => (
                         <li key={c.href}>
@@ -152,7 +152,7 @@ export function Header({ path }: { path: string }) {
           </ul>
           <a
             href="/contact/"
-            className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-teal font-semibold text-white"
+            className={cx('mt-4 flex min-h-12 items-center justify-center rounded-button font-semibold', primaryActionClass)}
           >
             Partner with us
           </a>
