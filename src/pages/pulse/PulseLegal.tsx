@@ -55,7 +55,6 @@ const privacyBlocks: Block[] = [
       'Aadhaar number, PAN or any other government identifier.',
       'Any diagnosis, symptom, medical record or other health information.',
       'Biometrics, or data from a wearable or fitness device.',
-      'A phone number. The pilot communicates by authenticated transactional email only, and there is no WhatsApp channel, so we do not collect a number or a WhatsApp consent we would not use.',
       'Your date of birth, or a full postal address. A confirmation that you are 18 or over, your city, and for households a neighbourhood, are enough.',
       'Names, ages or contact details of anyone other than you. If your household is selected, each adult is contacted separately and gives their own information themselves.',
     ],
@@ -213,7 +212,7 @@ const termsBlocks: Block[] = [
   {
     heading: 'Communications',
     paragraphs: [
-      'During the pilot we use authenticated transactional email only: acknowledgements, requests for information, decisions and onboarding instructions. There is no WhatsApp channel for this pilot and we do not ask for a phone number.',
+      'During the pilot we use authenticated transactional email only: acknowledgements, requests for information, decisions and onboarding instructions. There is no WhatsApp channel for this pilot, and we do not collect a WhatsApp consent we would not use. We hold a mobile number only as a fallback if email to you fails, and we never use it for marketing.',
       'Optional programme updates are a separate consent you can withdraw at any time.',
     ],
   },

@@ -296,7 +296,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'How will Healthrytix contact me about my application?',
-    a: 'By email only. The pilot uses authenticated transactional email for acknowledgements, requests for information and decisions. There is no WhatsApp channel for this pilot and we do not ask for a phone number.',
+    a: 'By email. The pilot uses authenticated transactional email for acknowledgements, requests for information and decisions. We also ask students for a mobile number, used only if we cannot reach you by email about your application. There is no WhatsApp channel for this pilot and no marketing calls.',
   },
 ];
 

@@ -187,7 +187,7 @@ export default function StudentApply() {
               </li>
               <li className="flex gap-3">
                 <span aria-hidden className="mt-[0.6em] h-1.5 w-4 shrink-0 rounded-full bg-amber" />
-                <span>We contact you by email only. We do not ask for a phone number and there is no WhatsApp channel.</span>
+                <span>We contact you by email. Your mobile number is used only if email to you fails, never for marketing, and there is no WhatsApp channel.</span>
               </li>
             </ul>
             <MedicalDisclaimer className="mt-8" />
