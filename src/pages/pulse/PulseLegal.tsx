@@ -34,7 +34,6 @@ const privacyBlocks: Block[] = [
     heading: 'What we collect',
     list: [
       'Your name and email address.',
-      'A mobile number. Students must give one; for households it is optional. It is used only if we cannot reach you by email about your application, never for marketing, and never over WhatsApp \u2014 there is no WhatsApp channel for this pilot.',
       'Which of the four pilot cities you would take part in: Mumbai, Bengaluru, Pune or Delhi NCR.',
       'Your confirmation that you are 18 or over.',
       'Students only: where you study or last studied, your course, your year of study and your field of study.',
@@ -57,6 +56,7 @@ const privacyBlocks: Block[] = [
       'Biometrics, or data from a wearable or fitness device.',
       'Your date of birth, or a full postal address. A confirmation that you are 18 or over, your city, and for households a neighbourhood, are enough.',
       'Names, ages or contact details of anyone other than you. If your household is selected, each adult is contacted separately and gives their own information themselves.',
+      'A phone number. The pilot communicates by authenticated transactional email only, so a number is not necessary contact information for it. There is no WhatsApp channel for this pilot, and we do not collect a WhatsApp consent for a channel we are not using.',
     ],
   },
   {
@@ -212,7 +212,7 @@ const termsBlocks: Block[] = [
   {
     heading: 'Communications',
     paragraphs: [
-      'During the pilot we use authenticated transactional email only: acknowledgements, requests for information, decisions and onboarding instructions. There is no WhatsApp channel for this pilot, and we do not collect a WhatsApp consent we would not use. We hold a mobile number only as a fallback if email to you fails, and we never use it for marketing.',
+      'During the pilot we use authenticated transactional email only: acknowledgements, requests for information, decisions and onboarding instructions. There is no WhatsApp channel for this pilot, so we collect neither a phone number nor a WhatsApp consent we would not use.',
       'Optional programme updates are a separate consent you can withdraw at any time.',
     ],
   },

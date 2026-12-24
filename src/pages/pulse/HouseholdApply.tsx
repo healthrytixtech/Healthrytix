@@ -45,7 +45,6 @@ import {
 const ADULTS_MIN = 1;
 const ADULTS_MAX = 12;
 
-const PHONE_RE = /^(\+91[-\s]?)?[6-9]\d{9}$|^\+\d{8,15}$/;
 
 function validate(form: FormData): FieldErrors {
   const errors: FieldErrors = {};
@@ -53,9 +52,6 @@ function validate(form: FormData): FieldErrors {
 
   if (value('coordinatorName').length < 2) errors.coordinatorName = 'Enter your full name.';
   if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com.';
-  const phone = value('phone').replace(/[\s()-]/g, '');
-  if (phone && !PHONE_RE.test(phone))
-    errors.phone = 'Enter a 10-digit Indian mobile number, or a number with its country code, or leave this blank.';
   if (!value('city')) errors.city = 'Choose the pilot city your household is in.';
   if (form.get('coordinatorIsAdult') !== 'on')
     errors.coordinatorIsAdult = `Tick this to confirm you are ${recruitment.minimumAge} or over. Only adults can take part.`;
@@ -112,8 +108,6 @@ export default function HouseholdApply() {
       availability: String(data.get('availability') ?? ''),
       willingToGiveFeedback: true,
     };
-    const phone = String(data.get('phone') ?? '').replace(/[\s()-]/g, '');
-    if (phone) payload.phone = phone;
 
     setPending(true);
     const result = await submitApplication(
@@ -222,16 +216,6 @@ export default function HouseholdApply() {
                         maxLength={254}
                         hint="How we will contact you about this."
                         error={errors.email}
-                      />
-                      <TextInput
-                        id="phone"
-                        name="phone"
-                        label="Your mobile number"
-                        type="tel"
-                        autoComplete="tel"
-                        maxLength={20}
-                        hint="Optional, and only used if we cannot reach you by email. Never for marketing, and there is no WhatsApp channel for this pilot."
-                        error={errors.phone}
                       />
                       <CitySelect error={errors.city} />
                       <TextInput

@@ -296,7 +296,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'How will Healthrytix contact me about my application?',
-    a: 'By email. The pilot uses authenticated transactional email for acknowledgements, requests for information and decisions. We also ask students for a mobile number, used only if we cannot reach you by email about your application. There is no WhatsApp channel for this pilot and no marketing calls.',
+    a: 'By email only. The pilot uses authenticated transactional email for acknowledgements, requests for information and decisions. We do not ask for a phone number, there is no WhatsApp channel for this pilot, and we never telephone applicants.',
   },
 ];
 
@@ -418,7 +418,6 @@ export const TEXT_MAX = 1500;
 
 export const dataWeAsk: string[] = [
   'Your name and email address, so we can reply to you',
-  'A phone number, used only if we cannot reach you by email about your application. It is never used for marketing, and there is no WhatsApp channel for this pilot',
   'Which of the four pilot cities you would take part in',
   'Confirmation that you are 18 or over',
   'For students: where you study or last studied and your field of study, which is how the academic-background diversity criterion is assessed',

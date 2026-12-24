@@ -221,12 +221,20 @@ export async function fetchPilotConfig(): Promise<PilotConfig | null> {
 
 // ---------------------------------------------------------------- applications
 
-/** Exactly the fields POST /applications/student accepts. Anything else is a 422. */
+/**
+ * Exactly the fields POST /applications/student accepts. Anything else is a 422.
+ *
+ * `phone` is deliberately absent. API contract v1 marks it required, but the
+ * register approves authenticated transactional email only for the pilot
+ * (decision 20), tells us to collect only necessary contact information
+ * (section 3) and not to collect data for a channel that is not in use
+ * (section 5). The backend must drop the field; until it does, student
+ * submissions will fail validation.
+ */
 export type StudentApplication = {
   city: CityId;
   fullName: string;
   email: string;
-  phone: string;
   ageEligible18Plus: true;
   institution: string;
   programme: string;
@@ -244,7 +252,6 @@ export type HouseholdApplication = {
   city: CityId;
   coordinatorName: string;
   email: string;
-  phone?: string;
   coordinatorIsAdult: true;
   locality: string;
   /** A count, never names. The backend accepts 1–12. */

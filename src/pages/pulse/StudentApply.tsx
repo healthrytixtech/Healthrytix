@@ -37,7 +37,6 @@ import {
   type FieldErrors,
 } from '../../components/pulse/PulseForm';
 
-const PHONE_RE = /^(\+91[-\s]?)?[6-9]\d{9}$|^\+\d{8,15}$/;
 
 function validate(form: FormData): FieldErrors {
   const errors: FieldErrors = {};
@@ -45,8 +44,6 @@ function validate(form: FormData): FieldErrors {
 
   if (value('fullName').length < 2) errors.fullName = 'Enter your full name.';
   if (!EMAIL_RE.test(value('email'))) errors.email = 'Enter an email address like name@example.com.';
-  if (!PHONE_RE.test(value('phone').replace(/[\s()-]/g, '')))
-    errors.phone = 'Enter a 10-digit Indian mobile number, or a number with its country code.';
   if (!value('city')) errors.city = 'Choose the pilot city you would take part in.';
   if (form.get('ageEligible18Plus') !== 'on')
     errors.ageEligible18Plus = `Tick this to confirm you are ${recruitment.minimumAge} or over. The pilot is open to adults only.`;
@@ -102,7 +99,6 @@ export default function StudentApply() {
       city: String(data.get('city') ?? '') as CityId,
       fullName: String(data.get('fullName') ?? '').trim(),
       email: String(data.get('email') ?? '').trim(),
-      phone: String(data.get('phone') ?? '').replace(/[\s()-]/g, ''),
       ageEligible18Plus: true,
       institution: String(data.get('institution') ?? '').trim(),
       programme: String(data.get('programme') ?? '').trim(),
@@ -187,7 +183,7 @@ export default function StudentApply() {
               </li>
               <li className="flex gap-3">
                 <span aria-hidden className="mt-[0.6em] h-1.5 w-4 shrink-0 rounded-full bg-amber" />
-                <span>We contact you by email. Your mobile number is used only if email to you fails, never for marketing, and there is no WhatsApp channel.</span>
+                <span>We contact you by email only. We do not ask for a phone number, and there is no WhatsApp channel for this pilot.</span>
               </li>
             </ul>
             <MedicalDisclaimer className="mt-8" />
@@ -233,17 +229,6 @@ export default function StudentApply() {
                         maxLength={254}
                         hint="How we will contact you about this application."
                         error={errors.email}
-                      />
-                      <TextInput
-                        id="phone"
-                        name="phone"
-                        label="Mobile number"
-                        type="tel"
-                        required
-                        autoComplete="tel"
-                        maxLength={20}
-                        hint="Used only if we cannot reach you by email about your application. Never for marketing, and there is no WhatsApp channel for this pilot."
-                        error={errors.phone}
                       />
                       <CitySelect error={errors.city} />
                       <TextInput
