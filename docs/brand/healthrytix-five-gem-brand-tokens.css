@@ -1,0 +1,177 @@
+/* ==========================================================
+   HEALTHRYTIX — FIVE-GEM BRAND TOKENS
+   Version: 1.0
+   Scope: Healthrytix corporate website, PriSEHAT, Pulse,
+          ECO World and its four pillars.
+   ========================================================== */
+
+/* Optional hosted font loading. For production, self-host fonts
+   or configure your approved font provider and privacy settings. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+  /* 01 — NEELAM | Sapphire: trust, intelligence, governance */
+  --gem-neelam-deep: #133863;
+  --gem-neelam-mid: #1E5699;
+  --gem-neelam-tint: #EBF2FA;
+
+  /* 02 — JADE | Botanical green: ecology, recovery, wellbeing */
+  --gem-jade: #1F7A5C;
+  --gem-jade-soft: #E6F4EF;
+
+  /* 03 — AMBER | Golden resin: heat, exposure, action */
+  --gem-amber: #D97706;
+  --gem-amber-hover: #B45309;
+  --gem-amber-soft: #FEF3C7;
+
+  /* 04 — QUARTZ | Clear crystal: canvas, clarity, transparency */
+  --gem-quartz: #F7F9FB;
+  --gem-quartz-border: #E2E8F0;
+  --color-white: #FFFFFF;
+
+  /* 05 — MICA | Layered earth: regional context, lifestyle */
+  --gem-mica: #EFECE6;
+  --gem-mica-muted: #8A8175;
+  --gem-earth-dark: #575047;
+
+  /* Semantic text */
+  --text-primary: var(--gem-neelam-deep);
+  --text-secondary: var(--gem-earth-dark);
+  --text-muted: var(--gem-mica-muted);
+  --text-inverse: var(--color-white);
+
+  /* Surfaces */
+  --surface-page: var(--gem-quartz);
+  --surface-card: var(--color-white);
+  --surface-editorial: var(--gem-mica);
+  --surface-info: var(--gem-neelam-tint);
+  --surface-positive: var(--gem-jade-soft);
+  --surface-warning: var(--gem-amber-soft);
+
+  /* Borders and focus */
+  --border-default: var(--gem-quartz-border);
+  --border-strong: #C7D2DF;
+  --focus-ring: var(--gem-neelam-mid);
+
+  /* Brand typography */
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Type scale */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 2rem;      /* 32px */
+  --text-4xl: 2.75rem;   /* 44px */
+  --text-hero: clamp(2.25rem, 5vw, 4rem);
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Line heights */
+  --leading-tight: 1.15;
+  --leading-heading: 1.25;
+  --leading-body: 1.6;
+
+  /* Layout */
+  --radius-sm: 6px;
+  --radius-button: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --content-max: 1200px;
+
+  /* Shadows: restrained, low elevation */
+  --shadow-card: 0 4px 18px rgba(19, 56, 99, 0.06);
+  --shadow-dropdown: 0 10px 30px rgba(19, 56, 99, 0.12);
+
+  /* Primary action: dark Neelam text on Amber for contrast */
+  --button-primary-bg: var(--gem-amber);
+  --button-primary-text: #1B1B1B; /* 5.4:1 contrast on Amber */
+  --button-primary-hover: var(--gem-amber-hover);
+  --button-secondary-bg: transparent;
+  --button-secondary-text: var(--gem-neelam-deep);
+  --button-secondary-border: var(--gem-neelam-mid);
+
+  /* Telemetry semantics — retain these meanings everywhere */
+  --signal-heat: var(--gem-amber);
+  --signal-air: var(--gem-neelam-mid);
+  --signal-green-space: var(--gem-jade);
+  --signal-place: var(--gem-mica-muted);
+
+  /* ECO World pillar identities */
+  --pillar-governix: var(--gem-neelam-deep);
+  --pillar-businix: var(--gem-mica);
+  --pillar-businix-accent: var(--gem-jade);
+  --pillar-innovix: var(--gem-amber);
+  --pillar-wellnix: var(--gem-jade);
+}
+
+/* Global defaults */
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  line-height: var(--leading-heading);
+}
+
+h1 {
+  font-size: var(--text-hero);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+}
+
+h2, h3 {
+  font-weight: var(--weight-bold);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Primary button example */
+.button-primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  border: 1px solid var(--button-primary-bg);
+  border-radius: var(--radius-button);
+  font-weight: var(--weight-semibold);
+}
+
+.button-primary:hover {
+  background: var(--button-primary-hover);
+  border-color: var(--button-primary-hover);
+}
+
+/* Telemetry labels */
+.signal-heat { color: var(--signal-heat); }
+.signal-air { color: var(--signal-air); }
+.signal-green { color: var(--signal-green-space); }
+.signal-place { color: var(--signal-place); }
+
+/* Note: never communicate risk, verification, or health status by
+   colour alone. Pair colour with text, icons, labels, and patterns. */
